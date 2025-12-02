@@ -92,7 +92,7 @@ class AppButton extends StatelessWidget {
                     text,
                     style:
                         textStyle ??
-                        AppTextStyles.montserratArabicLight16.copyWith(
+                        AppTextStyles.englishLight16.copyWith(
                           color: textColor ?? AppColors.whiteText,
                         ),
                     textDirection: TextDirection.rtl,

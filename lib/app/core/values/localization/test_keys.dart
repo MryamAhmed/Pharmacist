@@ -7,6 +7,8 @@ class TestKeys {
   static const String userImage = "userImage";
   static const String userName = "userName";
   static const String splashText = "splashText";
+  static const String splashDescription = "splashDescription";
+
   static const String language = "language";
   static const String onboardingPageTitle = "onboardingPageTitle";
   static const String onboardingPageDescription = "onboardingPageDescription";

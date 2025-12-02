@@ -21,10 +21,10 @@ class MainTheme {
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        hintStyle: AppTextStyles.montserratArabicLight14.copyWith(
+        hintStyle: AppTextStyles.englishLight14.copyWith(
           color: AppColors.hintStyleColor,
         ),
-        errorStyle: AppTextStyles.montserratArabicLight14.copyWith(
+        errorStyle: AppTextStyles.englishLight14.copyWith(
           color: AppColors.errorRed,
         ),
         enabledBorder: OutlineInputBorder(
@@ -39,13 +39,9 @@ class MainTheme {
           borderRadius: BorderRadius.circular(8.r),
           borderSide: const BorderSide(color: AppColors.errorRed),
         ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8.r),
-          borderSide: const BorderSide(color: AppColors.focusBorderColor),
-        ),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.whiteText,
+        color: AppColors.primaryColor,
       ),
       timePickerTheme: const TimePickerThemeData(
         dialHandColor: AppColors.primaryColor,

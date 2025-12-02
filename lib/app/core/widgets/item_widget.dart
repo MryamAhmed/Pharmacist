@@ -39,7 +39,8 @@ class ItemWidget extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: Get.width,
-        padding: padding ??
+        padding:
+            padding ??
             const EdgeInsets.symmetric(
               vertical: AppPadding.p14,
               horizontal: AppPadding.p12,
@@ -59,9 +60,7 @@ class ItemWidget extends StatelessWidget {
             AppText(
               key: Key(testKey),
               text: text,
-              style: AppTextStyles.montserratArabicLight14.copyWith(
-                color: textColor,
-              ),
+              style: AppTextStyles.englishLight14.copyWith(color: textColor),
             ),
           ],
         ),

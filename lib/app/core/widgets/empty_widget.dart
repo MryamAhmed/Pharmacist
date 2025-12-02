@@ -36,7 +36,7 @@ class EmptyWidget extends StatelessWidget {
             textAlign: TextAlign.center,
             key: const Key(TestKeys.emptyTitleText),
             text: title,
-            style: AppTextStyles.montserratArabicRegular16,
+            style: AppTextStyles.englishRegular16,
           ),
           const Gap(8),
           if (showDescription)
@@ -46,7 +46,7 @@ class EmptyWidget extends StatelessWidget {
               text: LocalKeys
                   .kWeWillDisplayTheContentHereWhenTheAppropriateDataIsAvailable
                   .tr,
-              style: AppTextStyles.montserratArabicLight16.copyWith(
+              style: AppTextStyles.englishLight16.copyWith(
                 color: AppColors.subTitleBlackColor,
               ),
               maxLines: 3,

@@ -106,14 +106,10 @@ class _AppTextFieldState extends State<AppTextField> {
       if (widget.controller != null) {
         if (widget.controller!.selection ==
             TextSelection.fromPosition(
-              TextPosition(
-                offset: widget.controller!.text.length - 1,
-              ),
+              TextPosition(offset: widget.controller!.text.length - 1),
             )) {
           widget.controller!.selection = TextSelection.fromPosition(
-            TextPosition(
-              offset: widget.controller!.text.length,
-            ),
+            TextPosition(offset: widget.controller!.text.length),
           );
         }
       }
@@ -154,22 +150,21 @@ class _AppTextFieldState extends State<AppTextField> {
       minLines: widget.minLines,
       maxLength: widget.maxLength,
       textCapitalization: widget.textCapitalization,
-      style: widget.textStyle ??
-          AppTextStyles.montserratArabicLight14.copyWith(
-            color: AppColors.titleBlackColor,
-          ),
+      style:
+          widget.textStyle ??
+          AppTextStyles.englishLight14.copyWith(color: AppColors.blackText),
       decoration: InputDecoration(
         hintText: widget.hintText,
         labelText: widget.labelText,
-        labelStyle: widget.labelStyle ??
-            AppTextStyles.montserratArabicLight14.copyWith(
-              color: AppColors.titleBlackColor,
-            ),
+        labelStyle:
+            widget.labelStyle ??
+            AppTextStyles.englishLight14.copyWith(color: AppColors.blackText),
         errorStyle: widget.errorStyle,
         errorMaxLines: 3,
         fillColor: widget.fillColor ?? AppColors.whiteText,
         filled: true,
-        contentPadding: widget.contentPadding ??
+        contentPadding:
+            widget.contentPadding ??
             const EdgeInsets.symmetric(
               horizontal: AppPadding.p16,
               vertical: AppPadding.p16,
@@ -195,17 +190,18 @@ class _AppTextFieldState extends State<AppTextField> {
         ),
         suffixIcon: widget.isPassword
             ? IconButton(
-                icon: (_obscureText
-                        ? Assets.images.icons.eyeSlash
-                        : Assets.images.icons.eye)
-                    .svg(
-                  width: widget.suffixIconWidth ?? 24.spMin,
-                  height: widget.suffixIconHeight ?? 24.spMin,
-                  colorFilter: const ColorFilter.mode(
-                    AppColors.lightBlueText,
-                    BlendMode.srcIn,
-                  ),
-                ),
+                icon:
+                    (_obscureText
+                            ? Assets.images.icons.eyeSlash
+                            : Assets.images.icons.eye)
+                        .svg(
+                          width: widget.suffixIconWidth ?? 24.spMin,
+                          height: widget.suffixIconHeight ?? 24.spMin,
+                          colorFilter: const ColorFilter.mode(
+                            AppColors.lightBlueText,
+                            BlendMode.srcIn,
+                          ),
+                        ),
                 onPressed: () {
                   setState(() {
                     _obscureText = !_obscureText;
@@ -216,16 +212,16 @@ class _AppTextFieldState extends State<AppTextField> {
                 },
               )
             : widget.suffixIcon != null
-                ? GestureDetector(
-                    onTap: widget.onSuffixIconPressed,
-                    child: Container(
-                      width: widget.suffixIconWidth ?? 24.w,
-                      height: widget.suffixIconHeight ?? 24.h,
-                      alignment: Alignment.center,
-                      child: widget.suffixIcon,
-                    ),
-                  )
-                : null,
+            ? GestureDetector(
+                onTap: widget.onSuffixIconPressed,
+                child: Container(
+                  width: widget.suffixIconWidth ?? 24.w,
+                  height: widget.suffixIconHeight ?? 24.h,
+                  alignment: Alignment.center,
+                  child: widget.suffixIcon,
+                ),
+              )
+            : null,
       ),
     );
   }

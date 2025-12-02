@@ -20,5 +20,8 @@ class LocalKeys {
   static const String kSendRequest = "SendRequest";
   static const String kNoInternetConnection = "NoInternetConnection";
   static const String kTryAgain = "TryAgain";
-  static const String kFindYourJob = "FindYourJob";
+  static const String kFindYour = "FindYour";
+  static const String kFDreamJob = "DreamJob";
+  static const String kHere = "Here";
+  static const String kSplashDescription = "EnterYourEmail";
 }

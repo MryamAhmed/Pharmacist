@@ -53,7 +53,8 @@ class SelectItemWidget extends StatelessWidget {
           ),
           borderRadius: BorderRadius.circular(12.r),
         ),
-        padding: padding ??
+        padding:
+            padding ??
             const EdgeInsets.symmetric(
               horizontal: AppPadding.p16,
               vertical: AppPadding.p20,
@@ -82,13 +83,13 @@ class SelectItemWidget extends StatelessWidget {
                 children: [
                   Text(
                     name ?? AppConstants.shimmerDefaultText,
-                    style: AppTextStyles.montserratArabicRegular14,
+                    style: AppTextStyles.englishRegular14,
                   ),
                   if (subName != null) const Gap(4),
                   if (subName != null)
                     Text(
                       subName ?? AppConstants.shimmerDefaultText,
-                      style: AppTextStyles.montserratArabicLight10.copyWith(
+                      style: AppTextStyles.englishLight10.copyWith(
                         color: AppColors.subTitleBlackColor,
                       ),
                     ),

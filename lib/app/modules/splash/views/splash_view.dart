@@ -11,6 +11,7 @@ import 'package:upgrader/upgrader.dart';
 
 import '../../../../gen/assets.gen.dart';
 import '../../../core/values/app_constants.dart';
+import '../../../core/values/app_text_style.dart';
 import '../controllers/splash_controller.dart';
 
 class SplashView extends GetView<SplashController> {
@@ -50,9 +51,28 @@ class SplashView extends GetView<SplashController> {
                 ),
               ),
               const Gap(44),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppText(
+                    text: LocalKeys.kFindYour.tr,
+                    style: AppTextStyles.englishBold40,
+                  ),
+                  AppText(
+                    text: LocalKeys.kFDreamJob.tr,
+                    style: AppTextStyles.englishBold40PrimaryColor,
+                  ),
+                  AppText(
+                    text: LocalKeys.kHere.tr,
+                    style: AppTextStyles.englishBold40,
+                  ),
+                ],
+              ),
+              const Gap(12),
               AppText(
-                key: const Key(TestKeys.splashText),
-                text: LocalKeys.kFindYourJob.tr,
+                key: const Key(TestKeys.splashDescription),
+                text: LocalKeys.kSplashDescription.tr,
+                style: AppTextStyles.englishRegular14BlueGray,
                 noMaxLinesLimit: true,
               ),
             ],

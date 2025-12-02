@@ -40,7 +40,9 @@ class SuccessDialog extends StatelessWidget {
           borderRadius: BorderRadius.circular(24.r),
         ),
         padding: const EdgeInsets.symmetric(
-            vertical: AppPadding.p16, horizontal: AppPadding.p24),
+          vertical: AppPadding.p16,
+          horizontal: AppPadding.p24,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -52,7 +54,7 @@ class SuccessDialog extends StatelessWidget {
             AppText(
               key: Key(title),
               text: title,
-              style: AppTextStyles.montserratArabicRegular16,
+              style: AppTextStyles.englishRegular16,
               maxLines: 10,
               textAlign: TextAlign.center,
             ),
@@ -62,8 +64,9 @@ class SuccessDialog extends StatelessWidget {
                 key: Key(message!),
                 textAlign: TextAlign.center,
                 text: message!,
-                style: messageStyle ??
-                    AppTextStyles.montserratArabicLight12.copyWith(
+                style:
+                    messageStyle ??
+                    AppTextStyles.englishLight12.copyWith(
                       color: AppColors.subTitleBlackColor,
                     ),
                 maxLines: 3,

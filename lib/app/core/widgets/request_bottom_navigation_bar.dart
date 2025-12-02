@@ -36,8 +36,9 @@ class RequestBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding:
-          needPadding ? const EdgeInsets.all(AppPadding.p16) : EdgeInsets.zero,
+      padding: needPadding
+          ? const EdgeInsets.all(AppPadding.p16)
+          : EdgeInsets.zero,
       decoration: BoxDecoration(
         color: AppColors.whiteText,
         boxShadow: needShadow
@@ -49,7 +50,7 @@ class RequestBottomNavBar extends StatelessWidget {
                   offset: const Offset(0, 4),
                 ),
                 BoxShadow(
-                  color: AppColors.blackColor.withValues(alpha: 0.04),
+                  color: AppColors.blackText.withValues(alpha: 0.04),
                   blurRadius: 16,
                   offset: const Offset(0, 8),
                 ),
@@ -67,8 +68,9 @@ class RequestBottomNavBar extends StatelessWidget {
               isDisabled: isSubmitDisabled || isSubmitLoading,
               isLoading: isSubmitLoading,
               backgroundColor: AppColors.primaryColor,
-              textStyle: AppTextStyles.montserratArabicLight16
-                  .copyWith(color: AppColors.whiteText),
+              textStyle: AppTextStyles.englishLight16.copyWith(
+                color: AppColors.whiteText,
+              ),
             ),
           ),
           const Gap(8),
@@ -80,8 +82,9 @@ class RequestBottomNavBar extends StatelessWidget {
               onPressed: onTapCancel,
               hasBorder: true,
               backgroundColor: Colors.transparent,
-              textStyle: AppTextStyles.montserratArabicLight14
-                  .copyWith(color: AppColors.skipButtonColor),
+              textStyle: AppTextStyles.englishLight14.copyWith(
+                color: AppColors.skipButtonColor,
+              ),
               borderColor: AppColors.disabledButtonColor,
             ),
           ),

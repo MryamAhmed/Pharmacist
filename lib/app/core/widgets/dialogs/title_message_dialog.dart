@@ -90,7 +90,7 @@ class TitleMessageDialog extends StatelessWidget {
               AppText(
                 text: title!,
                 key: Key(title!),
-                style: titleStyle ?? AppTextStyles.montserratArabicRegular14,
+                style: titleStyle ?? AppTextStyles.englishRegular14,
               ),
             Gap(gapBetweenTitleAndMessage ?? 8),
             if (message != null)
@@ -100,8 +100,7 @@ class TitleMessageDialog extends StatelessWidget {
                   child: AppText(
                     text: message!,
                     key: Key(message!),
-                    style:
-                        messageStyle ?? AppTextStyles.montserratArabicRegular14,
+                    style: messageStyle ?? AppTextStyles.englishRegular14,
                     maxLines: 2,
                     textAlign: TextAlign.center,
                   ),
@@ -129,8 +128,7 @@ class TitleMessageDialog extends StatelessWidget {
                             height: buttonHeight ?? 50.h,
                             textColor: textColor,
                             textStyle:
-                                buttonTextStyle ??
-                                AppTextStyles.montserratArabicLight16,
+                                buttonTextStyle ?? AppTextStyles.englishLight16,
                             borderRadius: buttonBorderRadius ?? 8.r,
                           ),
                         ),
@@ -148,7 +146,7 @@ class TitleMessageDialog extends StatelessWidget {
                             textColor: textColor,
                             textStyle:
                                 cancelButtonTextStyle ??
-                                AppTextStyles.montserratArabicLight16,
+                                AppTextStyles.englishLight16,
                             borderRadius: cancelButtonBorderRadius ?? 8.r,
                           ),
                         ),
@@ -167,9 +165,7 @@ class TitleMessageDialog extends StatelessWidget {
                     width: buttonWidth ?? 130.w,
                     height: buttonHeight ?? 50.h,
                     textColor: textColor,
-                    textStyle:
-                        buttonTextStyle ??
-                        AppTextStyles.montserratArabicLight16,
+                    textStyle: buttonTextStyle ?? AppTextStyles.englishLight16,
                     borderRadius: buttonBorderRadius ?? 8.r,
                   ),
           ],

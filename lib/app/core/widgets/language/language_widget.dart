@@ -45,7 +45,7 @@ class LanguageWidget extends StatelessWidget {
                   AppText(
                     key: const Key(TestKeys.language),
                     text: language.languageName.tr,
-                    style: AppTextStyles.montserratArabicLight14.copyWith(
+                    style: AppTextStyles.englishLight14.copyWith(
                       color: AppColors.subTitleBlackColor,
                     ),
                   ),

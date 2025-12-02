@@ -30,7 +30,8 @@ class CustomItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: padding ??
+      padding:
+          padding ??
           const EdgeInsetsDirectional.fromSTEB(
             AppPadding.p16,
             AppPadding.p8,
@@ -53,9 +54,8 @@ class CustomItemWidget extends StatelessWidget {
             key: Key(text),
             text: text,
             style: isSelected
-                ? selectedTextStyle ?? AppTextStyles.montserratArabicRegular14
-                : unselectedTextStyle ??
-                    AppTextStyles.montserratArabicRegular14,
+                ? selectedTextStyle ?? AppTextStyles.englishRegular14
+                : unselectedTextStyle ?? AppTextStyles.englishRegular14,
           ),
           if (showRadio) gapBetweenTextAndRadio ?? const Gap(6),
           if (showRadio) CustomRadioWidget(isSelected: isSelected),

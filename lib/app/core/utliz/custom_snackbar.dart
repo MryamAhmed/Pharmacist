@@ -22,9 +22,7 @@ void showCustomSnackBar({required String title, bool isError = true}) {
         key: Key(title),
         text: title,
         maxLines: 3,
-        style: AppTextStyles.montserratArabicBold14.copyWith(
-          color: AppColors.whiteText,
-        ),
+        style: AppTextStyles.englishBold14.copyWith(color: AppColors.whiteText),
       ),
     ),
     margin: const EdgeInsets.only(bottom: AppMargin.m12),

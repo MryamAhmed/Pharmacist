@@ -32,13 +32,13 @@ class InternetConnectivityService extends GetxService {
   }
 
   void _startConnectivityStream() {
-    _connectivity.onConnectivityChanged.listen(
-      (ConnectivityResult result) {
-        log(">>>>>Internet Connectivity Changed: $result ===>>> Has Internet: ${isConnected.value}");
+    _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
+      log(
+        ">>>>>Internet Connectivity Changed: $result ===>>> Has Internet: ${isConnected.value}",
+      );
 
-        _updateConnectionStatus(result);
-      },
-    );
+      _updateConnectionStatus(result);
+    });
   }
 
   void _updateConnectionStatus(ConnectivityResult result) {
@@ -62,7 +62,7 @@ class InternetConnectivityService extends GetxService {
 
     Get.dialog(
       TitleMessageDialog(
-        buttonTextStyle: AppTextStyles.montserratArabicLight16.copyWith(
+        buttonTextStyle: AppTextStyles.englishLight16.copyWith(
           color: AppColors.whiteText,
         ),
         message: LocalKeys.kNoInternetConnection.tr,

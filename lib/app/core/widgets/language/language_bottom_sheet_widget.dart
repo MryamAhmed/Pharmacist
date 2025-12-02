@@ -42,9 +42,7 @@ class LanguageBottomSheetWidget extends GetView<LanguageService> {
           topRight: Radius.circular(20.r),
         ),
       ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppPadding.p16,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: AppPadding.p16),
       child: SingleChildScrollView(
         child: Column(
           children: [
@@ -64,7 +62,7 @@ class LanguageBottomSheetWidget extends GetView<LanguageService> {
                 AppText(
                   key: const Key(TestKeys.appLanguage),
                   text: LocalKeys.kApplicationLanguage.tr,
-                  style: AppTextStyles.montserratArabicRegular16,
+                  style: AppTextStyles.englishRegular16,
                 ),
                 InkWell(
                   onTap: () {
@@ -73,9 +71,9 @@ class LanguageBottomSheetWidget extends GetView<LanguageService> {
                   child: Icon(
                     Icons.close,
                     size: 30.spMin,
-                    color: AppColors.titleBlackColor,
+                    color: AppColors.blackText,
                   ),
-                )
+                ),
               ],
             ),
             const Gap(16),
@@ -94,7 +92,7 @@ class LanguageBottomSheetWidget extends GetView<LanguageService> {
                                   name: lang.languageName,
                                   isSelected: useAsAWidget
                                       ? language?.languageCode ==
-                                          lang.languageCode
+                                            lang.languageCode
                                       : languageService.isLanguageSelected(
                                           lang.languageCode,
                                         ),
@@ -102,8 +100,9 @@ class LanguageBottomSheetWidget extends GetView<LanguageService> {
                                     if (onLanguageTap != null) {
                                       onLanguageTap!(lang);
                                     } else {
-                                      controller
-                                          .onLanguageTap(lang.languageCode);
+                                      controller.onLanguageTap(
+                                        lang.languageCode,
+                                      );
                                     }
                                   },
                                 ),

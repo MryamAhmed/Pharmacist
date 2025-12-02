@@ -36,7 +36,9 @@ class ErrorDialog extends StatelessWidget {
           borderRadius: BorderRadius.circular(24.r),
         ),
         padding: const EdgeInsets.symmetric(
-            vertical: AppPadding.p16, horizontal: AppPadding.p24),
+          vertical: AppPadding.p16,
+          horizontal: AppPadding.p24,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -48,7 +50,7 @@ class ErrorDialog extends StatelessWidget {
             AppText(
               key: Key(title),
               text: title,
-              style: AppTextStyles.montserratArabicRegular16,
+              style: AppTextStyles.englishRegular16,
               maxLines: 10,
               textAlign: TextAlign.center,
             ),
@@ -57,7 +59,7 @@ class ErrorDialog extends StatelessWidget {
               AppText(
                 key: Key(message!),
                 text: message!,
-                style: AppTextStyles.montserratArabicLight12.copyWith(
+                style: AppTextStyles.englishLight12.copyWith(
                   color: AppColors.subTitleBlackColor,
                 ),
               ),

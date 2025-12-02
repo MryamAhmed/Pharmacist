@@ -58,7 +58,7 @@ class TopAppBarWidget extends StatelessWidget {
             ? AppText(
                 key: const Key(TestKeys.topAppBar),
                 text: title!,
-                style: AppTextStyles.montserratArabicLight16.copyWith(
+                style: AppTextStyles.englishLight16.copyWith(
                   color: titleColor ?? AppColors.whiteText,
                 ),
               )

@@ -8,7 +8,7 @@ import 'auto_direction.dart';
 
 class AppText extends StatelessWidget {
   const AppText({
-    required Key key,
+    Key? key,
     required this.text,
     this.style,
     this.textAlign,
@@ -42,7 +42,7 @@ class AppText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resolvedStyle = style ?? AppTextStyles.montserratArabicLight14;
+    final resolvedStyle = style ?? AppTextStyles.englishLight14;
     final textWidth = _getTextWidth(text, resolvedStyle);
 
     return AutoDirection(
