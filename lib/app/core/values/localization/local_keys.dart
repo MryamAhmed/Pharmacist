@@ -6,6 +6,8 @@ class LocalKeys {
   static const String kInvalidPasswordFormat = "InvalidPasswordFormat";
   static const String kInvalidMobileFormat = "InvalidMobileFormat";
   static const String kEmailFieldCantBeEmpty = "EmailFieldCantBeEmpty";
+  static const kNameFieldCantBeEmpty = "nameFieldCantBeEmpty";
+
   static const String kPasswordFieldCantBeEmpty = "PasswordFieldCantBeEmpty";
   static const String kPasswordMustBeAtLeast8Characters =
       "PasswordMustBeAtLeast8Characters";
@@ -24,4 +26,20 @@ class LocalKeys {
   static const String kFDreamJob = "DreamJob";
   static const String kHere = "Here";
   static const String kSplashDescription = "EnterYourEmail";
+  static const String kHaveAccount = "HaveAccount";
+  static const String kNotHaveAccount = "NotHaveAccount";
+  static const String kSignUp = "SignUp";
+  static const String kSignIn = "SignIn";
+  static const kWelcomeBack = "welcomeBack";
+  static const kSignInSubtitle = "signInSubtitle";
+  static const kEmail = "email";
+  static const kPassword = "password";
+  static const kRememberMe = "rememberMe";
+  static const kForgotPassword = "forgotPassword";
+  static const kEnterYourEmail = "enterYourEmail";
+  static const kEnterYourPassword = "enterYourPassword";
+  static const kCreateAccount = "createAccount";
+  static const kEnterYourName = "enterYourName";
+
+  static const kName = "name";
 }
