@@ -17,9 +17,12 @@ class MainTheme {
         centerTitle: true,
         toolbarHeight: 70.h,
         systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
+          statusBarColor: Colors.white,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
         ),
       ),
+      scaffoldBackgroundColor: AppColors.whiteText,
       inputDecorationTheme: InputDecorationTheme(
         hintStyle: AppTextStyles.englishLight14.copyWith(
           color: AppColors.hintStyleColor,
@@ -27,17 +30,15 @@ class MainTheme {
         errorStyle: AppTextStyles.englishLight14.copyWith(
           color: AppColors.errorRed,
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8.r),
-          borderSide: const BorderSide(color: AppColors.hintStyleColor),
-        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8.r),
-          borderSide: const BorderSide(color: AppColors.hintStyleColor),
+          borderSide: BorderSide.none,
         ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8.r),
-          borderSide: const BorderSide(color: AppColors.errorRed),
+        errorBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: AppColors.errorRed, width: 1),
+        ),
+        focusedBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: AppColors.borderColor, width: 1),
         ),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(

@@ -8,6 +8,7 @@ import '../values/app_colors.dart';
 import '../values/app_text_style.dart';
 import '../values/app_values.dart';
 import '../values/localization/test_keys.dart';
+import 'app_text.dart';
 
 class AppTextField extends StatefulWidget {
   final bool enableAutoFocus;
@@ -120,109 +121,106 @@ class _AppTextFieldState extends State<AppTextField> {
       ...?widget.inputFormatters,
     ];
 
-    return TextFormField(
-      key: const Key(TestKeys.autoDirection),
-      onTapOutside: (event) => FocusScope.of(context).unfocus(),
-      autofocus: widget.enableAutoFocus ? widget.autofocus : false,
-      focusNode: widget.focusNode,
-      controller: widget.controller,
-      obscureText: widget.isPassword ? _obscureText : widget.obscureText,
-      obscuringCharacter: '*',
-      readOnly: widget.readOnly,
-      enabled: widget.isEnabled,
-      keyboardType: widget.keyboardType,
-      textDirection: DirectionalityUtils.isRTL(context, text)
-          ? TextDirection.rtl
-          : TextDirection.ltr,
-      validator: widget.validator,
-      onChanged: (value) {
-        setState(() {
-          text = value;
-        });
-        if (widget.onChanged != null) {
-          widget.onChanged!(value);
-        }
-      },
-      onTap: widget.onTap,
-      onFieldSubmitted: widget.onSubmitted,
-      inputFormatters: formatters,
-      maxLines: widget.maxLines,
-      minLines: widget.minLines,
-      maxLength: widget.maxLength,
-      textCapitalization: widget.textCapitalization,
-      style:
-          widget.textStyle ??
-          AppTextStyles.englishLight14.copyWith(color: AppColors.blackText),
-      decoration: InputDecoration(
-        hintText: widget.hintText,
-        labelText: widget.labelText,
-        labelStyle:
-            widget.labelStyle ??
-            AppTextStyles.englishLight14.copyWith(color: AppColors.blackText),
-        errorStyle: widget.errorStyle,
-        errorMaxLines: 3,
-        fillColor: widget.fillColor ?? AppColors.whiteText,
-        filled: true,
-        contentPadding:
-            widget.contentPadding ??
-            const EdgeInsets.symmetric(
-              horizontal: AppPadding.p16,
-              vertical: AppPadding.p16,
-            ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(widget.borderRadius ?? 12.r),
-          borderSide: BorderSide(
-            color: widget.borderColor ?? AppColors.disabledButtonColor,
-            width: 1,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.labelText != null) ...[
+          AppText(
+            text: widget.labelText!,
+            style: AppTextStyles.englishSemiBold12,
           ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(widget.borderRadius ?? 12.r),
-          borderSide: BorderSide(
-            color: widget.borderColor ?? AppColors.disabledButtonColor,
-            width: 1,
-          ),
-        ),
-        prefixIcon: widget.prefixIcon,
-        prefixIconConstraints: BoxConstraints(
-          minWidth: widget.prefixIconWidth ?? 24.w,
-          minHeight: widget.prefixIconHeight ?? 24.h,
-        ),
-        suffixIcon: widget.isPassword
-            ? IconButton(
-                icon:
-                    (_obscureText
-                            ? Assets.images.icons.eyeSlash
-                            : Assets.images.icons.eye)
-                        .svg(
-                          width: widget.suffixIconWidth ?? 24.spMin,
-                          height: widget.suffixIconHeight ?? 24.spMin,
-                          colorFilter: const ColorFilter.mode(
-                            AppColors.lightBlueText,
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                onPressed: () {
-                  setState(() {
-                    _obscureText = !_obscureText;
-                  });
-                  if (widget.onSuffixIconPressed != null) {
-                    widget.onSuffixIconPressed!();
-                  }
-                },
-              )
-            : widget.suffixIcon != null
-            ? GestureDetector(
-                onTap: widget.onSuffixIconPressed,
-                child: Container(
-                  width: widget.suffixIconWidth ?? 24.w,
-                  height: widget.suffixIconHeight ?? 24.h,
-                  alignment: Alignment.center,
-                  child: widget.suffixIcon,
+        ],
+        TextFormField(
+          key: const Key(TestKeys.autoDirection),
+          onTapOutside: (event) => FocusScope.of(context).unfocus(),
+          autofocus: widget.enableAutoFocus ? widget.autofocus : false,
+          focusNode: widget.focusNode,
+          controller: widget.controller,
+          obscureText: widget.isPassword ? _obscureText : widget.obscureText,
+          obscuringCharacter: '*',
+          readOnly: widget.readOnly,
+          enabled: widget.isEnabled,
+          keyboardType: widget.keyboardType,
+          textDirection: DirectionalityUtils.isRTL(context, text)
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+          validator: widget.validator,
+          onChanged: (value) {
+            setState(() {
+              text = value;
+            });
+            if (widget.onChanged != null) {
+              widget.onChanged!(value);
+            }
+          },
+          onTap: widget.onTap,
+          onFieldSubmitted: widget.onSubmitted,
+          inputFormatters: formatters,
+          maxLines: widget.maxLines,
+          minLines: widget.minLines,
+          maxLength: widget.maxLength,
+          textCapitalization: widget.textCapitalization,
+          style:
+              widget.textStyle ??
+              AppTextStyles.englishLight14.copyWith(color: AppColors.blackText),
+          decoration: InputDecoration(
+            hintText: widget.hintText,
+            hintStyle:
+                widget.hintStyle ??
+                AppTextStyles.englishRegular12LabelBlackColor,
+            errorStyle: widget.errorStyle,
+            errorMaxLines: 3,
+            fillColor: widget.fillColor ?? AppColors.whiteText,
+            filled: true,
+            contentPadding:
+                widget.contentPadding ??
+                const EdgeInsets.symmetric(
+                  horizontal: AppPadding.p16,
+                  vertical: AppPadding.p16,
                 ),
-              )
-            : null,
-      ),
+            prefixIcon: widget.prefixIcon,
+            prefixIconConstraints: BoxConstraints(
+              minWidth: widget.prefixIconWidth ?? 24.w,
+              minHeight: widget.prefixIconHeight ?? 24.h,
+            ),
+            suffixIcon: widget.isPassword
+                ? IconButton(
+                    icon:
+                        (_obscureText
+                                ? Assets.images.icons.eyeSlash
+                                : Assets.images.icons.eye)
+                            .svg(
+                              width: widget.suffixIconWidth ?? 24.spMin,
+                              height: widget.suffixIconHeight ?? 24.spMin,
+                              colorFilter: const ColorFilter.mode(
+                                AppColors.lightBlueText,
+                                BlendMode.srcIn,
+                              ),
+                            ),
+                    onPressed: () {
+                      setState(() {
+                        _obscureText = !_obscureText;
+                      });
+                      if (widget.onSuffixIconPressed != null) {
+                        widget.onSuffixIconPressed!();
+                      }
+                    },
+                  )
+                : widget.suffixIcon != null
+                ? GestureDetector(
+                    onTap: widget.onSuffixIconPressed,
+                    child: Container(
+                      width: widget.suffixIconWidth ?? 24.w,
+                      height: widget.suffixIconHeight ?? 24.h,
+                      alignment: Alignment.center,
+                      child: widget.suffixIcon,
+                    ),
+                  )
+                : null,
+          ),
+        ),
+      ],
     );
   }
 }

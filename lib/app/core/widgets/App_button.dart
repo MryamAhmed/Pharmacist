@@ -28,7 +28,7 @@ class AppButton extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
 
   const AppButton({
-    required Key key,
+    Key? key,
     this.height,
     this.width,
     required this.text,
@@ -62,7 +62,7 @@ class AppButton extends StatelessWidget {
           backgroundColor: backgroundColor ?? AppColors.primaryColor,
           elevation: hasBorder ? 0 : 2,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(borderRadius ?? 12.r),
+            borderRadius: BorderRadius.circular(borderRadius ?? 8.r),
             side: hasBorder
                 ? BorderSide(
                     color: borderColor ?? AppColors.primaryColor,
@@ -92,7 +92,7 @@ class AppButton extends StatelessWidget {
                     text,
                     style:
                         textStyle ??
-                        AppTextStyles.englishLight16.copyWith(
+                        AppTextStyles.englishBold14.copyWith(
                           color: textColor ?? AppColors.whiteText,
                         ),
                     textDirection: TextDirection.rtl,

@@ -12,6 +12,13 @@ class AppTextStyles {
     color: AppColors.blackText,
     height: 1.07,
   );
+  static TextStyle englishBold30 = TextStyle(
+    fontFamily: FontFamily.dMSans,
+    fontWeight: FontWeight.w700,
+    fontSize: 30.spMin,
+    color: AppColors.blackText,
+    height: 1.07,
+  );
   static TextStyle englishBold40PrimaryColor = englishBold40.copyWith(
     color: AppColors.primaryColor,
   );
@@ -21,6 +28,24 @@ class AppTextStyles {
     fontWeight: FontWeight.w400,
     fontSize: 14.spMin,
     color: AppColors.blueGrayBlackText,
+  );
+  static TextStyle englishRegular12 = TextStyle(
+    fontFamily: FontFamily.dMSans,
+    fontWeight: FontWeight.normal,
+    fontSize: 12.spMin,
+    color: AppColors.blackText,
+  );
+  static TextStyle englishRegular12LabelBlackColor = englishRegular12.copyWith(
+    color: AppColors.labelBlackText,
+  );
+  static TextStyle englishRegular12PrimaryColor = englishRegular12.copyWith(
+    color: AppColors.primaryColor,
+  );
+  static TextStyle englishSemiBold12 = TextStyle(
+    fontFamily: FontFamily.dMSans,
+    fontWeight: FontWeight.w500,
+    fontSize: 12.spMin,
+    color: AppColors.blackText,
   );
   static TextStyle englishRegular14 = TextStyle(
     fontFamily: FontFamily.dMSans,

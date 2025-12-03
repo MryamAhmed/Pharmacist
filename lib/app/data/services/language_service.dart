@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart' as intl;
@@ -33,7 +31,6 @@ class LanguageService extends GetxController {
       final savedLanguage = await _secureStorage.readFromStorage(
         SecureStorageConstant.selectedLanguage,
       );
-      log("savedLanguage: $savedLanguage");
       if (savedLanguage != null && savedLanguage.isNotEmpty) {
         _currentLanguage = savedLanguage;
         _updateLocale(savedLanguage);
