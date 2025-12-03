@@ -28,6 +28,7 @@ Map<String, String> en = {
   LocalKeys.kNameFieldCantBeEmpty: "Name can't be empty",
   LocalKeys.kEmailFieldCantBeEmpty: "Email can't be empty",
   LocalKeys.kPasswordFieldCantBeEmpty: "Password can't be empty",
+  LocalKeys.kFieldCantBeEmpty: "Field can't be empty",
   LocalKeys.kPasswordMustBeAtLeast8Characters:
       "Password must be at least 8 characters",
   LocalKeys.kInvalidEmailFormat: "Invalid email format",
