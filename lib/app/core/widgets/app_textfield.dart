@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:gap/gap.dart';
 
 import '../../../gen/assets.gen.dart';
 import '../utliz/directionality_utils.dart';
@@ -123,13 +124,13 @@ class _AppTextFieldState extends State<AppTextField> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
       children: [
         if (widget.labelText != null) ...[
           AppText(
             text: widget.labelText!,
             style: AppTextStyles.englishSemiBold12,
           ),
+          const Gap(4),
         ],
         TextFormField(
           key: const Key(TestKeys.autoDirection),
@@ -150,9 +151,7 @@ class _AppTextFieldState extends State<AppTextField> {
             setState(() {
               text = value;
             });
-            if (widget.onChanged != null) {
-              widget.onChanged!(value);
-            }
+            widget.onChanged?.call(value);
           },
           onTap: widget.onTap,
           onFieldSubmitted: widget.onSubmitted,
@@ -164,26 +163,31 @@ class _AppTextFieldState extends State<AppTextField> {
           style:
               widget.textStyle ??
               AppTextStyles.englishLight14.copyWith(color: AppColors.blackText),
+
           decoration: InputDecoration(
             hintText: widget.hintText,
             hintStyle:
                 widget.hintStyle ??
                 AppTextStyles.englishRegular12LabelBlackColor,
+
             errorStyle: widget.errorStyle,
             errorMaxLines: 3,
+
             fillColor: widget.fillColor ?? AppColors.whiteText,
             filled: true,
             contentPadding:
                 widget.contentPadding ??
                 const EdgeInsets.symmetric(
                   horizontal: AppPadding.p16,
-                  vertical: AppPadding.p16,
+                  vertical: AppPadding.p8,
                 ),
+
             prefixIcon: widget.prefixIcon,
             prefixIconConstraints: BoxConstraints(
               minWidth: widget.prefixIconWidth ?? 24.w,
               minHeight: widget.prefixIconHeight ?? 24.h,
             ),
+
             suffixIcon: widget.isPassword
                 ? IconButton(
                     icon:
@@ -191,10 +195,10 @@ class _AppTextFieldState extends State<AppTextField> {
                                 ? Assets.images.icons.eyeSlash
                                 : Assets.images.icons.eye)
                             .svg(
-                              width: widget.suffixIconWidth ?? 24.spMin,
-                              height: widget.suffixIconHeight ?? 24.spMin,
+                              width: widget.suffixIconWidth ?? 20.spMin,
+                              height: widget.suffixIconHeight ?? 20.spMin,
                               colorFilter: const ColorFilter.mode(
-                                AppColors.lightBlueText,
+                                AppColors.blackText,
                                 BlendMode.srcIn,
                               ),
                             ),
@@ -202,9 +206,7 @@ class _AppTextFieldState extends State<AppTextField> {
                       setState(() {
                         _obscureText = !_obscureText;
                       });
-                      if (widget.onSuffixIconPressed != null) {
-                        widget.onSuffixIconPressed!();
-                      }
+                      widget.onSuffixIconPressed?.call();
                     },
                   )
                 : widget.suffixIcon != null

@@ -15,7 +15,7 @@ class AppImage extends StatelessWidget {
   final BorderRadius? borderRadius;
 
   const AppImage({
-    required Key key,
+    super.key,
     this.imageUrl,
     this.fit = BoxFit.cover,
     this.width,
@@ -25,7 +25,7 @@ class AppImage extends StatelessWidget {
     this.placeholder,
     this.errorWidget,
     this.borderRadius,
-  }) : super(key: key);
+  });
 
   bool _isValidUrl(String? url) {
     if (url == null || url.isEmpty) return false;
@@ -45,11 +45,9 @@ class AppImage extends StatelessWidget {
         child: SizedBox(
           width: width,
           height: height,
-          child: errorWidget ??
-              Image.asset(
-                Assets.images.logo.path,
-                fit: BoxFit.fill,
-              ),
+          child:
+              errorWidget ??
+              Image.asset(Assets.images.logo.path, fit: BoxFit.fill),
         ),
       );
     }
@@ -67,10 +65,7 @@ class AppImage extends StatelessWidget {
             placeholder ?? const Center(child: CircularProgressIndicator()),
         errorWidget: (context, url, error) =>
             errorWidget ??
-            Image.asset(
-              Assets.images.logo.path,
-              fit: BoxFit.fill,
-            ),
+            Image.asset(Assets.images.logo.path, fit: BoxFit.fill),
       ),
     );
   }

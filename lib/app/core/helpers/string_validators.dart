@@ -29,12 +29,11 @@ class StringValidators {
     if (password!.length < 8) {
       return LocalKeys.kPasswordMustBeAtLeast8Characters.tr;
     }
-    password = password;
-
-    const String exp = r'^(?!\s*$).+$';
+    const String exp =
+        r'^(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9])(?=.{8,}$).*$';
 
     if (!RegExp(exp).hasMatch(password)) {
-      return _wrongStructure(AppConstants.password);
+      return LocalKeys.kPasswordMustContainAtLeast.tr;
     }
     return null;
   }
@@ -62,6 +61,31 @@ class StringValidators {
 
     if (!RegExp(exp).hasMatch(mobile)) {
       return _wrongStructure(AppConstants.mobile);
+    }
+    return null;
+  }
+
+  static String? validateIdNumber(String? idNumber) {
+    final String? emptyValidation = validateEmpty(idNumber);
+    if (emptyValidation != null) return emptyValidation;
+
+    idNumber = idNumber!;
+
+    const String exp = r'^\d{14}$';
+
+    if (!RegExp(exp).hasMatch(idNumber)) {
+      return LocalKeys.kIdNumberValidationError.tr;
+    }
+    return null;
+  }
+
+  static String? validateYearsOfExperience(String? value) {
+    final String? emptyValidation = validateEmpty(value?.trim());
+    if (emptyValidation != null) return emptyValidation;
+
+    final int? years = int.tryParse(value!.trim());
+    if (years == null || years < 0 || years > 60) {
+      return LocalKeys.kInvalidYearsOfExperience.tr;
     }
     return null;
   }

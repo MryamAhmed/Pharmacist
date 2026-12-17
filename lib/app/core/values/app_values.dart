@@ -17,8 +17,11 @@ class AppPadding {
   static const double p30 = 30;
   static const double p32 = 32;
   static const double p40 = 40;
-  static const double p46 = 46;
-  static const double p50 = 50;
+  static const double p48 = 48;
+  static const double p56 = 56;
+  static const double p64 = 64;
+  static const double p72 = 72;
+  static const double p80 = 80;
 }
 
 class AppMargin {

@@ -6,7 +6,6 @@ import '../../core/values/app_constants.dart';
 import '../../core/values/localization/app_translations.dart';
 import '../../core/values/localization/get_builder_ids.dart';
 import '../../core/values/secure_storage_constant.dart';
-import '../../core/widgets/language/language_bottom_sheet_widget.dart';
 import '../models/language_model.dart';
 import 'secure_storage_service.dart';
 
@@ -132,10 +131,6 @@ class LanguageService extends GetxController {
 
   /// Check if language service is properly initialized
   bool get isInitialized => _currentLanguage.isNotEmpty;
-
-  Future<void> openLanguageBottomSheet() async {
-    Get.bottomSheet(const LanguageBottomSheetWidget());
-  }
 
   void closeLanguageBottomSheet() {
     Get.back();

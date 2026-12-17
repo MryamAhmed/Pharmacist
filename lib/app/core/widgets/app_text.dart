@@ -19,6 +19,7 @@ class AppText extends StatelessWidget {
     this.minFontSize,
     this.dividerColor,
     this.textDirection,
+    this.maxFontSize,
   }) : super(key: key);
 
   final String text;
@@ -29,6 +30,8 @@ class AppText extends StatelessWidget {
   final bool noMaxLinesLimit;
   final TextOverflow? overflow;
   final double? minFontSize;
+  final double? maxFontSize;
+
   final Color? dividerColor;
   final TextDirection? textDirection;
   double _getTextWidth(String text, TextStyle style) {
@@ -57,7 +60,7 @@ class AppText extends StatelessWidget {
             style: resolvedStyle,
             maxLines: noMaxLinesLimit ? 100 : maxLines,
             minFontSize: minFontSize ?? 10,
-            maxFontSize: 100,
+            maxFontSize: maxFontSize ?? 100,
             textAlign: textAlign,
             textDirection: textDirection ?? Directionality.of(context),
             overflow: noMaxLinesLimit

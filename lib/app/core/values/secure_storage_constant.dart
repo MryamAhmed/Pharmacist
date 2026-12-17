@@ -7,6 +7,4 @@ class SecureStorageConstant {
 
   static const String selectedLanguage = "selectedLanguage";
   static const String kJWTAccessToken = "jwtAccessToken";
-  static const String kStatus = "status";
-  static const String multipleAccount = "multipleAccount";
 }

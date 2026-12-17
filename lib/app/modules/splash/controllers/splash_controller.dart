@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:upgrader/upgrader.dart';
 
 import '../../../core/utliz/screen_orientation_util.dart';
+import '../../../core/values/localization/get_builder_ids.dart';
 import '../../../core/values/secure_storage_constant.dart';
 import '../../../data/services/auth_service.dart';
 import '../../../data/services/secure_storage_service.dart';
@@ -11,8 +12,8 @@ import '../../../routes/app_pages.dart';
 
 class SplashController extends GetxController {
   bool callbackCalled = false;
-  double imageScale = 0;
   final SecureStorageService secureStorageService;
+  double imageScale = 0;
 
   final AuthService authService;
 
@@ -27,22 +28,26 @@ class SplashController extends GetxController {
   void onInit() {
     super.onInit();
     ScreenOrientationUtil.portraitOnly();
-    Future.delayed(const Duration(seconds: 2)).then((_) async {
-      if (callbackCalled) {
-        return;
-      }
+    Future.delayed(const Duration(seconds: 5), () async {
+      if (callbackCalled) return;
       await navigateAfterSplash();
     });
+    changeImageScale();
+  }
+
+  Future<void> changeImageScale() async {
+    await Future.delayed(const Duration(seconds: 2));
+    imageScale = 1;
+    update([GetBuilderIDs.imageScale]);
   }
 
   Future<void> navigateAfterSplash() async {
-    await Future.delayed(const Duration(seconds: 2));
     final firstRun = await secureStorageService.checkIfFirst();
-
     if (firstRun == SecureStorageConstant.trueValue) {
-      await Get.offAllNamed(Routes.LOGIN);
+      Get.offAllNamed(Routes.ONBOARDING);
+      return;
     } else {
-      authService.onInitApp();
+      await authService.onInitApp();
     }
   }
 

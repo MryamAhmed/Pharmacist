@@ -1,0 +1,61 @@
+import 'dart:developer';
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:job_finder/app/core/utliz/custom_snackbar.dart';
+import 'package:job_finder/app/core/values/localization/local_keys.dart';
+
+import '../../../../core/values/localization/get_builder_ids.dart';
+import '../../../../data/providers/forget_password_provider.dart';
+import '../../../../routes/app_pages.dart';
+
+class ResetPasswordController extends GetxController {
+  final ForgetPasswordProvider forgetPasswordProvider =
+      Get.find<ForgetPasswordProvider>();
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final TextEditingController passwordController = TextEditingController();
+  final TextEditingController confirmPasswordController =
+      TextEditingController();
+  final FocusNode passwordFocusNode = FocusNode();
+  final FocusNode confirmPasswordFocusNode = FocusNode();
+  bool isLoading = false;
+  String? email = Get.arguments;
+
+  @override
+  void onInit() {
+    super.onInit();
+  }
+
+  @override
+  void onReady() {
+    super.onReady();
+  }
+
+  @override
+  void onClose() {
+    super.onClose();
+  }
+
+  void submit() async {
+    if (formKey.currentState!.validate()) {
+      try {
+        isLoading = true;
+        update([GetBuilderIDs.resetPasswordButton]);
+        final result = await forgetPasswordProvider.resetPassword(
+          email: email ?? "",
+          newPassword: passwordController.text,
+        );
+        if (result.success) {
+          Get.offAllNamed(Routes.LOGIN);
+        }
+        showCustomSnackBar(title: result.message, isError: !result.success);
+      } catch (e) {
+        log(e.toString());
+        showCustomSnackBar(title: LocalKeys.kSomethingWentWrong.tr);
+      } finally {
+        isLoading = false;
+        update([GetBuilderIDs.resetPasswordButton]);
+      }
+    }
+  }
+}

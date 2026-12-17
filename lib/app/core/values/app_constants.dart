@@ -1,4 +1,3 @@
-import '../../../gen/assets.gen.dart';
 import '../../data/models/language_model.dart';
 
 class AppConstants {
@@ -46,12 +45,10 @@ class AppConstants {
     LanguageModel(
       languageCode: arabicLanguageCode,
       languageName: arabicLanguageName,
-      languageFlag: Assets.images.icons.arabicIcon.path,
     ),
     LanguageModel(
       languageCode: englishLanguageCode,
       languageName: englishLanguageName,
-      languageFlag: Assets.images.icons.englishIcon.path,
     ),
   ];
 
@@ -87,33 +84,6 @@ class AppConstants {
     'webm',
   ];
 
-  static const List<String> tiems = [
-    '1:00',
-    '2:00',
-    '3:00',
-    '4:00',
-    '5:00',
-    '6:00',
-    '7:00',
-    '8:00',
-    '9:00',
-    '10:00',
-    '11:00',
-    '12:00',
-    '13:00',
-    '14:00',
-    '15:00',
-    '16:00',
-    '17:00',
-    '18:00',
-    '19:00',
-    '20:00',
-    '21:00',
-    '22:00',
-    '23:00',
-    '24:00',
-  ];
-
   static const List<String> allowedExtensionsForAttachmentAudio = <String>[
     // Standard lowercase
     'mp3', 'wav', 'ogg', 'm4a', 'aac',
@@ -129,4 +99,28 @@ class AppConstants {
   };
   static const String emptyFieldPlaceholder = '__';
   static const String emptyNote = '----------------';
+  static const String idNumberHint = '287112343355';
+  static const String phoneNumberHint = '010 00 000 000';
+  static const String dateHint = '06 August 1992';
+  static const String specificationHint = 'Clinical';
+  static const String dateMonthHint = 'Jan 2015';
+  static const String kmUnit = 'Km';
+  static const String experience = 'y ex.';
+  static const String salaryType = '/Hr';
+  static const String experienceHint = '+3';
+  static List<String> availableLanguages = [
+    "English",
+    "Arabic",
+    "French",
+    "German",
+    "Italian",
+    "Spanish",
+    "Turkish",
+    "Russian",
+    "Japanese",
+    "Chinese",
+    "Korean",
+    "Hindi",
+    "Indonesian",
+  ];
 }

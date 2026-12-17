@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:job_finder/app/data/services/auth_service.dart';
 
 import '../../../../core/values/localization/get_builder_ids.dart';
 import '../../../../routes/app_pages.dart';
@@ -12,6 +13,7 @@ class LoginController extends GetxController {
   final FocusNode passwordFocusNode = FocusNode();
   bool rememberMe = false;
   bool isLoading = false;
+  final AuthService authService = Get.find<AuthService>();
   @override
   void onInit() {
     super.onInit();
@@ -33,8 +35,20 @@ class LoginController extends GetxController {
   }
 
   void submit() {
-    if (formKey.currentState!.validate()) {}
+    if (isLoading) return;
+    if (formKey.currentState!.validate()) {
+      isLoading = true;
+      update([GetBuilderIDs.loginButton]);
+      authService
+          .login(email: emailController.text, password: passwordController.text)
+          .then((value) {
+            isLoading = false;
+            update([GetBuilderIDs.loginButton]);
+          });
+    }
   }
+
+  void navigateToForgotPassword() => Get.toNamed(Routes.FORGET_PASSWORD);
 
   void navigateToSignUp() => Get.toNamed(Routes.REGISTER);
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 
@@ -15,7 +16,7 @@ class SuccessDialog extends StatelessWidget {
   final String? message;
   final Widget? gapBetweenTitleAndMessage;
   final TextStyle? messageStyle;
-
+  final String? imagePath;
   const SuccessDialog({
     Key? key,
     this.callAfter2Seconds,
@@ -23,6 +24,7 @@ class SuccessDialog extends StatelessWidget {
     this.message,
     this.gapBetweenTitleAndMessage,
     this.messageStyle,
+    this.imagePath,
   }) : super(key: key);
 
   @override
@@ -39,23 +41,17 @@ class SuccessDialog extends StatelessWidget {
           color: AppColors.whiteText,
           borderRadius: BorderRadius.circular(24.r),
         ),
-        padding: const EdgeInsets.symmetric(
-          vertical: AppPadding.p16,
-          horizontal: AppPadding.p24,
-        ),
+        padding: const EdgeInsets.all(AppPadding.p24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppPadding.p16),
-              child: Assets.images.icons.success.svg(),
-            ),
+            SvgPicture.asset(imagePath ?? Assets.images.icons.success.path),
+            const Gap(16),
             AppText(
               key: Key(title),
               text: title,
-              style: AppTextStyles.englishRegular16,
-              maxLines: 10,
+              style: AppTextStyles.englishBold16,
               textAlign: TextAlign.center,
             ),
             gapBetweenTitleAndMessage ?? const Gap(4),
@@ -64,11 +60,7 @@ class SuccessDialog extends StatelessWidget {
                 key: Key(message!),
                 textAlign: TextAlign.center,
                 text: message!,
-                style:
-                    messageStyle ??
-                    AppTextStyles.englishLight12.copyWith(
-                      color: AppColors.subTitleBlackColor,
-                    ),
+                style: messageStyle ?? AppTextStyles.englishRegular12,
                 maxLines: 3,
               ),
           ],

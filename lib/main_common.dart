@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import 'app/core/values/app_colors.dart';
 import 'app/data/services/language_service.dart';
 import 'app/data/services/secure_storage_service.dart';
 import 'my_app.dart';
@@ -32,7 +33,7 @@ Future<void> mainCommon() async {
   // Set system UI overlay style for status bar
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
-      statusBarColor: Colors.white,
+      statusBarColor: AppColors.scaffoldBackground,
       statusBarIconBrightness: Brightness.dark,
       statusBarBrightness: Brightness.light,
     ),

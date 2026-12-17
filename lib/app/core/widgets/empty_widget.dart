@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 
 import '../../../gen/assets.gen.dart';
-import '../values/app_colors.dart';
 import '../values/app_text_style.dart';
+import '../values/app_values.dart';
 import '../values/localization/local_keys.dart';
 import '../values/localization/test_keys.dart';
 import 'app_text.dart';
@@ -12,14 +14,14 @@ import 'app_text.dart';
 class EmptyWidget extends StatelessWidget {
   final String title;
   final double? height;
-  final bool showDescription;
-  final Widget? icon;
+  final String? description;
+  final String? image;
   const EmptyWidget({
     super.key,
     required this.title,
     this.height,
-    this.showDescription = true,
-    this.icon,
+    this.description,
+    this.image,
   });
 
   @override
@@ -30,27 +32,31 @@ class EmptyWidget extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          icon ?? Assets.images.icons.closeCircle.svg(),
-          const Gap(16),
           AppText(
             textAlign: TextAlign.center,
             key: const Key(TestKeys.emptyTitleText),
             text: title,
-            style: AppTextStyles.englishRegular16,
+            style: AppTextStyles.englishBold16,
           ),
           const Gap(8),
-          if (showDescription)
-            AppText(
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppPadding.p48),
+            child: AppText(
               textAlign: TextAlign.center,
               key: const Key(TestKeys.emptySubText),
-              text: LocalKeys
-                  .kWeWillDisplayTheContentHereWhenTheAppropriateDataIsAvailable
-                  .tr,
-              style: AppTextStyles.englishLight16.copyWith(
-                color: AppColors.subTitleBlackColor,
-              ),
+              text:
+                  description ??
+                  LocalKeys
+                      .kWeWillDisplayTheContentHereWhenTheAppropriateDataIsAvailable
+                      .tr,
+              style: AppTextStyles.englishRegular12,
               maxLines: 3,
             ),
+          ),
+          const Gap(16),
+          image != null
+              ? SvgPicture.asset(image!, height: 210.h, width: 220.w)
+              : Assets.images.icons.emptySaved.svg(height: 210.h, width: 220.w),
         ],
       ),
     );

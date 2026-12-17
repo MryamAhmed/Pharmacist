@@ -34,20 +34,62 @@ class $AssetsImagesGen {
 class $AssetsImagesBackgroundsGen {
   const $AssetsImagesBackgroundsGen();
 
-  /// File path: assets/images/backgrounds/splash_image.svg
-  SvgGenImage get splashImage =>
-      const SvgGenImage('assets/images/backgrounds/splash_image.svg');
+  /// File path: assets/images/backgrounds/company_image.png
+  AssetGenImage get companyImage =>
+      const AssetGenImage('assets/images/backgrounds/company_image.png');
+
+  /// File path: assets/images/backgrounds/job_image.png
+  AssetGenImage get jobImage =>
+      const AssetGenImage('assets/images/backgrounds/job_image.png');
+
+  /// File path: assets/images/backgrounds/onboarding.png
+  AssetGenImage get onboarding =>
+      const AssetGenImage('assets/images/backgrounds/onboarding.png');
+
+  /// File path: assets/images/backgrounds/onboarding_bg.png
+  AssetGenImage get onboardingBg =>
+      const AssetGenImage('assets/images/backgrounds/onboarding_bg.png');
+
+  /// File path: assets/images/backgrounds/profile_header_bg.png
+  AssetGenImage get profileHeaderBg =>
+      const AssetGenImage('assets/images/backgrounds/profile_header_bg.png');
+
+  /// File path: assets/images/backgrounds/splash_bg.png
+  AssetGenImage get splashBg =>
+      const AssetGenImage('assets/images/backgrounds/splash_bg.png');
+
+  /// File path: assets/images/backgrounds/splash_image.png
+  AssetGenImage get splashImage =>
+      const AssetGenImage('assets/images/backgrounds/splash_image.png');
+
+  /// File path: assets/images/backgrounds/user_image.png
+  AssetGenImage get userImage =>
+      const AssetGenImage('assets/images/backgrounds/user_image.png');
 
   /// File path: assets/images/backgrounds/video_card_play_bg.svg
   SvgGenImage get videoCardPlayBg =>
       const SvgGenImage('assets/images/backgrounds/video_card_play_bg.svg');
 
   /// List of all assets
-  List<SvgGenImage> get values => [splashImage, videoCardPlayBg];
+  List<dynamic> get values => [
+    companyImage,
+    jobImage,
+    onboarding,
+    onboardingBg,
+    profileHeaderBg,
+    splashBg,
+    splashImage,
+    userImage,
+    videoCardPlayBg,
+  ];
 }
 
 class $AssetsImagesIconsGen {
   const $AssetsImagesIconsGen();
+
+  /// File path: assets/images/icons/applied_image.svg
+  SvgGenImage get appliedImage =>
+      const SvgGenImage('assets/images/icons/applied_image.svg');
 
   /// File path: assets/images/icons/arabic_icon.svg
   SvgGenImage get arabicIcon =>
@@ -60,6 +102,31 @@ class $AssetsImagesIconsGen {
   /// File path: assets/images/icons/arrow_up_icon.svg
   SvgGenImage get arrowUpIcon =>
       const SvgGenImage('assets/images/icons/arrow_up_icon.svg');
+
+  /// File path: assets/images/icons/back.svg
+  SvgGenImage get back => const SvgGenImage('assets/images/icons/back.svg');
+
+  /// File path: assets/images/icons/bed.svg
+  SvgGenImage get bed => const SvgGenImage('assets/images/icons/bed.svg');
+
+  /// File path: assets/images/icons/calendar_icon.svg
+  SvgGenImage get calendarIcon =>
+      const SvgGenImage('assets/images/icons/calendar_icon.svg');
+
+  /// File path: assets/images/icons/certificates.svg
+  SvgGenImage get certificates =>
+      const SvgGenImage('assets/images/icons/certificates.svg');
+
+  /// File path: assets/images/icons/change_password.svg
+  SvgGenImage get changePassword =>
+      const SvgGenImage('assets/images/icons/change_password.svg');
+
+  /// File path: assets/images/icons/chat.svg
+  SvgGenImage get chat => const SvgGenImage('assets/images/icons/chat.svg');
+
+  /// File path: assets/images/icons/chat_filled.svg
+  SvgGenImage get chatFilled =>
+      const SvgGenImage('assets/images/icons/chat_filled.svg');
 
   /// File path: assets/images/icons/check_circle.svg
   SvgGenImage get checkCircle =>
@@ -74,13 +141,31 @@ class $AssetsImagesIconsGen {
   SvgGenImage get closeCircle =>
       const SvgGenImage('assets/images/icons/close_circle.svg');
 
+  /// File path: assets/images/icons/delete.svg
+  SvgGenImage get delete => const SvgGenImage('assets/images/icons/delete.svg');
+
   /// File path: assets/images/icons/delete_dialog_icon.svg
   SvgGenImage get deleteDialogIcon =>
       const SvgGenImage('assets/images/icons/delete_dialog_icon.svg');
 
-  /// File path: assets/images/icons/english_icon.svg
-  SvgGenImage get englishIcon =>
-      const SvgGenImage('assets/images/icons/english_icon.svg');
+  /// File path: assets/images/icons/edit.svg
+  SvgGenImage get edit => const SvgGenImage('assets/images/icons/edit.svg');
+
+  /// File path: assets/images/icons/education.svg
+  SvgGenImage get education =>
+      const SvgGenImage('assets/images/icons/education.svg');
+
+  /// File path: assets/images/icons/empty_image.svg
+  SvgGenImage get emptyImage =>
+      const SvgGenImage('assets/images/icons/empty_image.svg');
+
+  /// File path: assets/images/icons/empty_notification.svg
+  SvgGenImage get emptyNotification =>
+      const SvgGenImage('assets/images/icons/empty_notification.svg');
+
+  /// File path: assets/images/icons/empty_saved.svg
+  SvgGenImage get emptySaved =>
+      const SvgGenImage('assets/images/icons/empty_saved.svg');
 
   /// File path: assets/images/icons/eye-slash.svg
   SvgGenImage get eyeSlash =>
@@ -89,42 +174,149 @@ class $AssetsImagesIconsGen {
   /// File path: assets/images/icons/eye.svg
   SvgGenImage get eye => const SvgGenImage('assets/images/icons/eye.svg');
 
-  /// File path: assets/images/icons/logo_icon.png
-  AssetGenImage get logoIcon =>
-      const AssetGenImage('assets/images/icons/logo_icon.png');
+  /// File path: assets/images/icons/filter.svg
+  SvgGenImage get filter => const SvgGenImage('assets/images/icons/filter.svg');
 
-  /// File path: assets/images/icons/logo_without_text.png
-  AssetGenImage get logoWithoutText =>
-      const AssetGenImage('assets/images/icons/logo_without_text.png');
+  /// File path: assets/images/icons/home.svg
+  SvgGenImage get home => const SvgGenImage('assets/images/icons/home.svg');
+
+  /// File path: assets/images/icons/home_filled.svg
+  SvgGenImage get homeFilled =>
+      const SvgGenImage('assets/images/icons/home_filled.svg');
+
+  /// File path: assets/images/icons/logout.svg
+  SvgGenImage get logout => const SvgGenImage('assets/images/icons/logout.svg');
+
+  /// File path: assets/images/icons/notifications.svg
+  SvgGenImage get notifications =>
+      const SvgGenImage('assets/images/icons/notifications.svg');
+
+  /// File path: assets/images/icons/notifications_icon.svg
+  SvgGenImage get notificationsIcon =>
+      const SvgGenImage('assets/images/icons/notifications_icon.svg');
+
+  /// File path: assets/images/icons/pdf_icon.svg
+  SvgGenImage get pdfIcon =>
+      const SvgGenImage('assets/images/icons/pdf_icon.svg');
+
+  /// File path: assets/images/icons/profile.svg
+  SvgGenImage get profile =>
+      const SvgGenImage('assets/images/icons/profile.svg');
+
+  /// File path: assets/images/icons/save.svg
+  SvgGenImage get save => const SvgGenImage('assets/images/icons/save.svg');
+
+  /// File path: assets/images/icons/save_filled.svg
+  SvgGenImage get saveFilled =>
+      const SvgGenImage('assets/images/icons/save_filled.svg');
+
+  /// File path: assets/images/icons/search.svg
+  SvgGenImage get search => const SvgGenImage('assets/images/icons/search.svg');
+
+  /// File path: assets/images/icons/search_filled.svg
+  SvgGenImage get searchFilled =>
+      const SvgGenImage('assets/images/icons/search_filled.svg');
+
+  /// File path: assets/images/icons/set_filters_icon.svg
+  SvgGenImage get setFiltersIcon =>
+      const SvgGenImage('assets/images/icons/set_filters_icon.svg');
+
+  /// File path: assets/images/icons/settings.svg
+  SvgGenImage get settings =>
+      const SvgGenImage('assets/images/icons/settings.svg');
+
+  /// File path: assets/images/icons/share.svg
+  SvgGenImage get share => const SvgGenImage('assets/images/icons/share.svg');
+
+  /// File path: assets/images/icons/skills.svg
+  SvgGenImage get skills => const SvgGenImage('assets/images/icons/skills.svg');
+
+  /// File path: assets/images/icons/sort.svg
+  SvgGenImage get sort => const SvgGenImage('assets/images/icons/sort.svg');
+
+  /// File path: assets/images/icons/star.svg
+  SvgGenImage get star => const SvgGenImage('assets/images/icons/star.svg');
+
+  /// File path: assets/images/icons/star_unfilled.svg
+  SvgGenImage get starUnfilled =>
+      const SvgGenImage('assets/images/icons/star_unfilled.svg');
 
   /// File path: assets/images/icons/success.svg
   SvgGenImage get success =>
       const SvgGenImage('assets/images/icons/success.svg');
 
+  /// File path: assets/images/icons/upload_icon.svg
+  SvgGenImage get uploadIcon =>
+      const SvgGenImage('assets/images/icons/upload_icon.svg');
+
+  /// File path: assets/images/icons/user.svg
+  SvgGenImage get user => const SvgGenImage('assets/images/icons/user.svg');
+
+  /// File path: assets/images/icons/user_filled.svg
+  SvgGenImage get userFilled =>
+      const SvgGenImage('assets/images/icons/user_filled.svg');
+
   /// File path: assets/images/icons/warning.svg
   SvgGenImage get warning =>
       const SvgGenImage('assets/images/icons/warning.svg');
+
+  /// File path: assets/images/icons/work.svg
+  SvgGenImage get work => const SvgGenImage('assets/images/icons/work.svg');
 
   /// File path: assets/images/icons/wrong_drop_icon.svg
   SvgGenImage get wrongDropIcon =>
       const SvgGenImage('assets/images/icons/wrong_drop_icon.svg');
 
   /// List of all assets
-  List<dynamic> get values => [
+  List<SvgGenImage> get values => [
+    appliedImage,
     arabicIcon,
     arrowDownIcon,
     arrowUpIcon,
+    back,
+    bed,
+    calendarIcon,
+    certificates,
+    changePassword,
+    chat,
+    chatFilled,
     checkCircle,
     checkForFileDownloadedIcon,
     closeCircle,
+    delete,
     deleteDialogIcon,
-    englishIcon,
+    edit,
+    education,
+    emptyImage,
+    emptyNotification,
+    emptySaved,
     eyeSlash,
     eye,
-    logoIcon,
-    logoWithoutText,
+    filter,
+    home,
+    homeFilled,
+    logout,
+    notifications,
+    notificationsIcon,
+    pdfIcon,
+    profile,
+    save,
+    saveFilled,
+    search,
+    searchFilled,
+    setFiltersIcon,
+    settings,
+    share,
+    skills,
+    sort,
+    star,
+    starUnfilled,
     success,
+    uploadIcon,
+    user,
+    userFilled,
     warning,
+    work,
     wrongDropIcon,
   ];
 }

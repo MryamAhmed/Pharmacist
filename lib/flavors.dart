@@ -1,7 +1,4 @@
-enum AppFlavor {
-  dev,
-  prod,
-}
+enum AppFlavor { dev, prod }
 
 class Flavor {
   static AppFlavor appFlavor = AppFlavor.dev;
@@ -9,18 +6,18 @@ class Flavor {
   static String get baseUrl {
     switch (appFlavor) {
       case AppFlavor.dev:
-        return 'https://dev.maqraa.sa';
+        return 'https://jobfindertest.runasp.net';
       case AppFlavor.prod:
-        return 'https://new.maqraa.sa';
+        return '';
     }
   }
 
   static String get flavorName {
     switch (appFlavor) {
       case AppFlavor.dev:
-        return 'Emaqraa Teacher Dev';
+        return 'Job Finder Test Dev';
       case AppFlavor.prod:
-        return 'Emaqraa Teacher';
+        return 'Job Finder';
     }
   }
 }

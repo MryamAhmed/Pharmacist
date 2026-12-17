@@ -26,7 +26,8 @@ class AppButton extends StatelessWidget {
   final TextStyle? textStyle;
   final Widget? gapBetweenTextAndLeading;
   final EdgeInsetsGeometry? padding;
-
+  final bool fitContent;
+  final double elevation;
   const AppButton({
     Key? key,
     this.height,
@@ -47,12 +48,14 @@ class AppButton extends StatelessWidget {
     this.textStyle,
     this.gapBetweenTextAndLeading,
     this.padding,
+    this.fitContent = false,
+    this.elevation = 2,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: width ?? double.infinity,
+      width: fitContent ? null : (width ?? double.infinity),
       height: height ?? 50.h,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
@@ -60,7 +63,7 @@ class AppButton extends StatelessWidget {
           disabledBackgroundColor:
               disabledColor ?? AppColors.disabledButtonColor,
           backgroundColor: backgroundColor ?? AppColors.primaryColor,
-          elevation: hasBorder ? 0 : 2,
+          elevation: hasBorder ? 0 : elevation,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(borderRadius ?? 8.r),
             side: hasBorder
@@ -70,7 +73,10 @@ class AppButton extends StatelessWidget {
                   )
                 : BorderSide.none,
           ),
-          minimumSize: Size(width ?? double.infinity, height ?? 50.h),
+          minimumSize: Size(
+            fitContent ? 0 : (width ?? double.infinity),
+            height ?? 50.h,
+          ),
         ),
         onPressed: isDisabled ? null : onPressed,
         child: isLoading

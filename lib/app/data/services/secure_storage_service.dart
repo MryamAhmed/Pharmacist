@@ -9,12 +9,8 @@ import '../../core/values/secure_storage_constant.dart';
 
 class SecureStorageService extends GetxService {
   final _storage = const FlutterSecureStorage(
-    aOptions: AndroidOptions(
-      encryptedSharedPreferences: true,
-    ),
-    iOptions: IOSOptions(
-      accessibility: KeychainAccessibility.first_unlock,
-    ),
+    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
   );
   @override
   void onInit() {
@@ -40,8 +36,18 @@ class SecureStorageService extends GetxService {
   }
 
   Future<String> checkIfFirst() async {
-    return await _storage.read(key: SecureStorageConstant.firstTime) ??
-        SecureStorageConstant.trueValue;
+    final value = await _storage.read(key: SecureStorageConstant.firstTime);
+
+    if (value == null) {
+      // first run
+      await _storage.write(
+        key: SecureStorageConstant.firstTime,
+        value: SecureStorageConstant.falseValue,
+      );
+      return SecureStorageConstant.trueValue;
+    }
+
+    return value;
   }
 
   Future<void> checkIfFirstRunToDeleteAllCachedData() async {
@@ -55,8 +61,9 @@ class SecureStorageService extends GetxService {
 
   Future<void> changeFirstTimeUser() async {
     await _storage.write(
-        key: SecureStorageConstant.firstTime,
-        value: SecureStorageConstant.falseValue);
+      key: SecureStorageConstant.firstTime,
+      value: SecureStorageConstant.falseValue,
+    );
   }
 
   Future<void> setJWTAccessTokenToSecureStorage({
@@ -79,8 +86,6 @@ class SecureStorageService extends GetxService {
   }
 
   Future deleteJWTAccessTokenFromSecureStorage() async {
-    return await _storage.delete(
-      key: SecureStorageConstant.kJWTAccessToken,
-    );
+    return await _storage.delete(key: SecureStorageConstant.kJWTAccessToken);
   }
 }
