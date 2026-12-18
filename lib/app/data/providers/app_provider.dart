@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 
@@ -36,6 +37,10 @@ class AppProvider extends GetConnect {
     httpClient.addRequestModifier<dynamic>(
       (request) async => await updateHeaders(request),
     );
+    if (kDebugMode) {
+      // Registered after updateHeaders so the logged headers are the final ones.
+      httpClient.addRequestModifier<dynamic>(logRequest);
+    }
     ever(_isNoInternet, networkStatusChanged);
     ever(_isUserUnauthorized, handleUnauthorizedUser);
   }
@@ -64,6 +69,49 @@ class AppProvider extends GetConnect {
         languageService.currentLanguage;
     return request;
   }
+
+  /// Debug-only: logs method, url, headers and body of an outgoing request.
+  /// The body stream can only be read once, so it is read here and replaced
+  /// with a fresh stream holding the same bytes.
+  Future<Request<dynamic>> logRequest(Request<dynamic> request) async {
+    var outgoing = request;
+    String body;
+    final files = request.files;
+    if (files != null) {
+      body =
+          'multipart/form-data -> fields: '
+          '${files.fields.map((e) => '${e.key}=${e.value}').toList()}, '
+          'files: ${files.files.map((e) => '${e.key}=${e.value.filename}').toList()}';
+    } else {
+      final bytes = await request.bodyBytes.toBytes();
+      outgoing = request.copyWith(
+        bodyBytes: bytes.toStream(),
+        appendHeader: false,
+      );
+      body = bytes.isEmpty ? '<empty>' : _prettyJson(utf8.decode(bytes));
+    }
+    log(
+      '===============API Request======================\n'
+      '${request.method} ${request.url}\n'
+      'Headers: ${_prettyJson(request.headers)}\n'
+      'Body: $body',
+    );
+    return outgoing;
+  }
+
+  String _prettyJson(Object? data) {
+    try {
+      final decoded = data is String ? jsonDecode(data) : data;
+      return const JsonEncoder.withIndent(
+        '  ',
+        _toEncodable,
+      ).convert(decoded);
+    } catch (_) {
+      return data.toString();
+    }
+  }
+
+  static Object? _toEncodable(Object? value) => value.toString();
 
   void networkStatusChanged(bool networkUnAvailable) {
     if (networkUnAvailable == true) {
@@ -95,10 +143,14 @@ class AppProvider extends GetConnect {
         _isUserUnauthorized.value = true;
       }
       if (kDebugMode) {
-        log("===============API Call Data======================");
-        log("Request URL: ${result.request?.url}");
-        log("Response Status Code: ${result.statusCode}");
-        log("Response Body: ${result.body}");
+        log(
+          "===============API Response======================\n"
+          "${result.request?.method} ${result.request?.url}\n"
+          "Request Headers: ${_prettyJson(result.request?.headers)}\n"
+          "Status Code: ${result.statusCode}\n"
+          "Response Headers: ${_prettyJson(result.headers)}\n"
+          "Response Body: ${_prettyJson(result.body)}",
+        );
       }
     } catch (e) {
       log(e.toString());

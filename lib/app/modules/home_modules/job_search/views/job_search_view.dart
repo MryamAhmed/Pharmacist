@@ -136,8 +136,8 @@ class JobSearchView extends GetView<JobSearchController> {
                       child: JobCardWidget(
                         job: controller.jobsList!.data![index],
                         onSave: () {
-                          controller.saveJob(
-                            controller.jobsList!.data![index].id!,
+                          controller.onTapSave(
+                            controller.jobsList!.data![index],
                           );
                         },
                       ),

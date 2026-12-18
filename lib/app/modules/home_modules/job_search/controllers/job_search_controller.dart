@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:job_finder/app/core/values/localization/get_builder_ids.dart';
 
 import '../../../../../gen/assets.gen.dart';
+import '../../../../core/exceptions/api_exception.dart';
 import '../../../../core/utliz/custom_snackbar.dart';
 import '../../../../core/values/localization/route_parameters.dart';
 import '../../../../data/models/jobs_list_model.dart';
@@ -74,12 +75,26 @@ class JobSearchController extends GetxController {
     Get.toNamed(Routes.SET_FILTER);
   }
 
-  void saveJob(String jobId) async {
+  /// Toggles the saved state of [job] (POST save / remove) and updates the
+  /// card in place on success, without reloading the whole list.
+  Future<void> onTapSave(PharmacyJobModel job) async {
+    final jobId = job.id;
+    if (jobId == null) return;
+    final wasSaved = job.isSaved ?? false;
     try {
-      final result = await jobsProvider.saveJob(jobId: jobId);
+      final result = wasSaved
+          ? await jobsProvider.removeSavedJob(jobId: jobId)
+          : await jobsProvider.saveJob(jobId: jobId);
       showCustomSnackBar(title: result.message, isError: !result.success);
+      if (result.success) {
+        job.isSaved = !wasSaved;
+        update([GetBuilderIDs.recentJobs]);
+      }
     } catch (e) {
       log(e.toString());
+      if (e is ApiException) {
+        showCustomSnackBar(title: e.message, isError: true);
+      }
     }
   }
 
