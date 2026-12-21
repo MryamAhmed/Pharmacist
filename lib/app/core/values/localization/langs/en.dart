@@ -132,7 +132,6 @@ Map<String, String> en = {
   LocalKeys.kEmployees: "Employees",
   LocalKeys.kSenior: "Senior",
   LocalKeys.kFilter: "Filter",
-  LocalKeys.kCategory: "Category",
   LocalKeys.kSalary: "Salary",
   LocalKeys.kPartTime: "Part Time",
   LocalKeys.kFullTime: "Full Time",
@@ -189,5 +188,4 @@ Map<String, String> en = {
   LocalKeys.kPerHour: "per hour",
   LocalKeys.kGetStarted: "Get Started",
 
-  LocalKeys.kSubCategory: "Sub Category",
 };

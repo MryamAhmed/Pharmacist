@@ -132,7 +132,6 @@ class LocalKeys {
   static const String kEmployees = "Employees";
   static const String kSenior = "senior";
   static const String kFilter = "filter";
-  static const String kCategory = "category";
   static const String kSalary = "salary";
   static const String kPartTime = "partTime";
   static const String kFullTime = "fullTime";
@@ -188,5 +187,4 @@ class LocalKeys {
   static const String kOpportunity = "opportunity";
   static const String kPerHour = "kPerHour";
   static const String kGetStarted = "getStarted";
-  static const String kSubCategory = "subCategory";
 }

@@ -29,11 +29,18 @@ class JobSearchView extends GetView<JobSearchController> {
               style: AppTextStyles.englishBold16,
             ),
             const Spacer(),
-            InkWell(
-              onTap: () {},
-              child: Assets.images.icons.sort.svg(
-                height: 24.spMin,
-                width: 24.spMin,
+            GetBuilder<JobSearchController>(
+              id: GetBuilderIDs.jobSortButton,
+              builder: (controller) => InkWell(
+                onTap: controller.toggleSortOrder,
+                // Flipped vertically for the reversed order.
+                child: Transform.flip(
+                  flipY: controller.isReversed,
+                  child: Assets.images.icons.sort.svg(
+                    height: 24.spMin,
+                    width: 24.spMin,
+                  ),
+                ),
               ),
             ),
             const Gap(8),
@@ -46,105 +53,97 @@ class JobSearchView extends GetView<JobSearchController> {
             ),
           ],
         ),
-        const Gap(16),
-        SizedBox(
-          height: 41.h,
-          child: Row(
-            children: [
-              InkWell(
-                onTap: controller.navigateToSetFilter,
-                child: ChipWidget(
-                  child: Assets.images.icons.setFiltersIcon.svg(),
-                  backgroundColor: AppColors.primaryColor,
-                ),
-              ),
-              const Gap(8),
-              Expanded(
-                child: GetBuilder<JobSearchController>(
-                  id: GetBuilderIDs.quickFiltersList,
-                  builder: (controller) {
-                    return ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemBuilder: (context, index) {
-                        final item = controller.quickFilters[index];
-                        final bool isSelected = controller.isFilterSelected(
-                          index,
-                        );
-                        final Widget child = (item is SvgGenImage)
-                            ? item.svg(
-                                colorFilter: ColorFilter.mode(
-                                  isSelected
-                                      ? AppColors.whiteText
-                                      : AppColors.primaryColor,
-                                  BlendMode.srcIn,
-                                ),
-                              )
-                            : (item is String)
-                            ? AppText(
-                                text: item,
-                                style: isSelected
-                                    ? AppTextStyles.englishRegular12White
-                                    : AppTextStyles
-                                          .englishRegular12PrimaryColor,
-                              )
-                            : const SizedBox.shrink();
-
-                        return InkWell(
-                          onTap: () {
-                            controller.setFilter(index);
-                          },
-                          child: ChipWidget(
-                            child: child,
-                            backgroundColor: isSelected
-                                ? AppColors.primaryColor
-                                : AppColors.blueBgCoLor,
-                          ),
-                        );
-                      },
-                      separatorBuilder: (context, index) => const Gap(8),
-                      itemCount: controller.quickFilters.length,
+        // Chips only exist for the filters the user applied; tap one to drop
+        // it and search again without it.
+        GetBuilder<JobSearchController>(
+          id: GetBuilderIDs.quickFiltersList,
+          builder: (controller) {
+            final filters = controller.activeFilters;
+            if (filters.isEmpty) return const Gap(8);
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppPadding.p12),
+              child: SizedBox(
+                height: 41.h,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: filters.length,
+                  separatorBuilder: (context, index) => const Gap(8),
+                  itemBuilder: (context, index) {
+                    final item = filters[index];
+                    return InkWell(
+                      onTap: () => controller.removeFilter(item),
+                      child: ChipWidget(
+                        backgroundColor: AppColors.primaryColor,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AppText(
+                              text: item.label,
+                              style: AppTextStyles.englishRegular12White,
+                            ),
+                            const Gap(6),
+                            Icon(
+                              Icons.close,
+                              size: 14.spMin,
+                              color: AppColors.whiteText,
+                            ),
+                          ],
+                        ),
+                      ),
                     );
                   },
                 ),
               ),
-            ],
-          ),
+            );
+          },
         ),
-        const Gap(8),
         Expanded(
           child: GetBuilder<JobSearchController>(
             id: GetBuilderIDs.recentJobs,
-            builder: (controller) => controller.isLoadingJobs
-                ? const AppLoadingWidget()
-                : controller.jobsList?.data?.isEmpty ?? true
-                ? Center(
-                    child: EmptyWidget(
-                      title: LocalKeys.kNoJobsFound.tr,
-                      image: Assets.images.icons.emptyImage.path,
-                    ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppPadding.p8,
-                    ),
-                    itemBuilder: (context, index) => InkWell(
-                      onTap: () {
-                        controller.navigateToJobDetails(
-                          controller.jobsList!.data![index].id,
-                        );
-                      },
-                      child: JobCardWidget(
-                        job: controller.jobsList!.data![index],
-                        onSave: () {
-                          controller.onTapSave(
-                            controller.jobsList!.data![index],
-                          );
-                        },
+            builder: (controller) {
+              if (controller.isLoadingJobs) return const AppLoadingWidget();
+              final jobs = controller.jobsList?.data ?? [];
+              return RefreshIndicator(
+                onRefresh: () => controller.getJobs(showLoader: false),
+                color: AppColors.primaryColor,
+                child: jobs.isEmpty
+                    // Scrollable so pull-to-refresh also works when empty.
+                    ? ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: [
+                          SizedBox(
+                            height: 400.h,
+                            child: Center(
+                              child: EmptyWidget(
+                                title: LocalKeys.kNoJobsFound.tr,
+                                image: Assets.images.icons.emptyImage.path,
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : ListView.separated(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppPadding.p8,
+                        ),
+                        itemBuilder: (context, index) => InkWell(
+                          onTap: () {
+                            controller.navigateToJobDetails(
+                              jobs[index].id,
+                              isSaved: jobs[index].isSaved ?? false,
+                            );
+                          },
+                          child: JobCardWidget(
+                            job: jobs[index],
+                            onSave: () => controller.toggleSaveJob(jobs[index]),
+                          ),
+                        ),
+                        separatorBuilder: (context, index) => const Gap(16),
+                        itemCount: jobs.length,
                       ),
-                    ),
-                    separatorBuilder: (context, index) => const Gap(16),
-                    itemCount: controller.jobsList!.data!.length,
-                  ),
+              );
+            },
           ),
         ),
       ],

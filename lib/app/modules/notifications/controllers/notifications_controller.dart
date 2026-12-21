@@ -1,37 +1,39 @@
+import 'dart:developer';
+
 import 'package:get/get.dart';
 
+import '../../../core/exceptions/api_exception.dart';
+import '../../../core/utliz/custom_snackbar.dart';
+import '../../../core/values/localization/get_builder_ids.dart';
 import '../../../data/models/notification.dart';
+import '../../../data/providers/notifications_provider.dart';
 
 class NotificationsController extends GetxController {
-  List<NotificationModel> notifications = [
-    NotificationModel(
-      title: "Application sent",
-      description:
-          "Applications for Google companies have entered for company review",
-      date: "25 minutes ago",
-      read: false,
-    ),
+  final NotificationsProvider notificationsProvider =
+      Get.find<NotificationsProvider>();
+  List<NotificationModel> notifications = [];
+  bool isLoading = false;
 
-    NotificationModel(
-      title: "Application sent",
-      description:
-          "Applications for Google companies have entered for company review",
-      date: "25 minutes ago",
-      read: true,
-    ),
-  ];
   @override
   void onInit() {
     super.onInit();
+    getNotifications();
   }
 
-  @override
-  void onReady() {
-    super.onReady();
-  }
-
-  @override
-  void onClose() {
-    super.onClose();
+  Future<void> getNotifications() async {
+    isLoading = true;
+    update([GetBuilderIDs.notificationsList]);
+    try {
+      final result = await notificationsProvider.getNotifications();
+      notifications = result.data?.data ?? [];
+    } catch (e) {
+      log(e.toString());
+      if (e is ApiException) {
+        showCustomSnackBar(title: e.message, isError: true);
+      }
+    } finally {
+      isLoading = false;
+      update([GetBuilderIDs.notificationsList]);
+    }
   }
 }

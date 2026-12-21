@@ -5,6 +5,10 @@ class EducationResponseModel {
   final String? specification;
   final int? graduationYear;
   final String? graduationLevel;
+  final int? universityId;
+  final int? facultyId;
+  final int? degreeId;
+  final int? graduationLevelId;
 
   EducationResponseModel({
     required this.university,
@@ -13,6 +17,10 @@ class EducationResponseModel {
     required this.specification,
     required this.graduationYear,
     required this.graduationLevel,
+    this.universityId,
+    this.facultyId,
+    this.degreeId,
+    this.graduationLevelId,
   });
 
   Map<String, dynamic> toJson() {
@@ -34,6 +42,10 @@ class EducationResponseModel {
       specification: json?["specification"],
       graduationYear: json?["graduationYear"],
       graduationLevel: json?["graduationLevel"],
+      universityId: json?["universityId"],
+      facultyId: json?["facultyId"],
+      degreeId: json?["degreeId"],
+      graduationLevelId: json?["graduationLevelId"],
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:job_finder/app/core/exceptions/api_exception.dart';
 import 'package:job_finder/app/core/utliz/custom_snackbar.dart';
+import 'package:job_finder/app/core/utliz/save_job_mixin.dart';
 import 'package:job_finder/app/core/values/localization/local_keys.dart';
 import 'package:job_finder/app/core/values/localization/route_parameters.dart';
 import 'package:job_finder/app/core/widgets/dialogs/success_dialog.dart';
@@ -23,6 +24,8 @@ class JobDetailsController extends GetxController {
   bool getDetailsIsLoading = false;
   bool isLoadingApply = false;
   int currentDetails = 0;
+  bool isSaved = false;
+  bool _isSaving = false;
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final TextEditingController notesController = TextEditingController();
   final FocusNode notesFocusNode = FocusNode();
@@ -31,6 +34,7 @@ class JobDetailsController extends GetxController {
   void onInit() {
     super.onInit();
     jobId = Get.arguments?[RouteParameters.jobId];
+    isSaved = Get.arguments?[RouteParameters.isSaved] ?? false;
     getJobDetails();
   }
 
@@ -41,6 +45,8 @@ class JobDetailsController extends GetxController {
       final result = await jobDetailsProvider.getJobDetails(id: jobId!);
       if (result.data != null) {
         jobDetailsResponseModel = result.data;
+        final fromServer = result.data?.job?.isSaved;
+        if (fromServer != null) isSaved = fromServer;
       } else {
         showCustomSnackBar(title: result.message);
       }
@@ -105,13 +111,40 @@ class JobDetailsController extends GetxController {
     }
   }
 
-  void saveJob() async {
-    if (jobId == null) return;
+  /// Optimistic save / unsave: the bookmark flips at once and is rolled back
+  /// if the request fails. Other screens' lists are kept in sync.
+  Future<void> toggleSave() async {
+    final id = jobId;
+    if (id == null || _isSaving) return;
+    _isSaving = true;
+    final wasSaved = isSaved;
+    _setSaved(id, !wasSaved);
     try {
-      final result = await jobsProvider.saveJob(jobId: jobId!);
-      showCustomSnackBar(title: result.message, isError: !result.success);
+      final result = wasSaved
+          ? await jobsProvider.removeSavedJob(jobId: id)
+          : await jobsProvider.saveJob(jobId: id);
+      if (!result.success) {
+        _setSaved(id, wasSaved);
+        showCustomSnackBar(title: result.message, isError: true);
+        return;
+      }
+      showCustomSnackBar(title: result.message, isError: false);
+      SavedJobsSync.syncSavedTab(id, !wasSaved);
     } catch (e) {
       log(e.toString());
+      _setSaved(id, wasSaved);
+      showCustomSnackBar(
+        title: e is ApiException ? e.message : LocalKeys.kSomethingWentWrong.tr,
+        isError: true,
+      );
+    } finally {
+      _isSaving = false;
     }
+  }
+
+  void _setSaved(String id, bool value) {
+    isSaved = value;
+    update([GetBuilderIDs.jobSaveButton]);
+    SavedJobsSync.mirrorToJobLists(id, value);
   }
 }

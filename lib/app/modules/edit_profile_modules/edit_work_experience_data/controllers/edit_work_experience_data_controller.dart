@@ -28,8 +28,8 @@ class EditWorkExperienceDataController extends GetxController {
     setCurrentJobs();
   }
 
-  void setCurrentJobs() async {
-    await authService.getProfileData();
+  void setCurrentJobs() {
+    // Cached profile: fields are filled synchronously, no loading delay.
     if (authService.profileDetailsModel?.workExperience == null) {
       return;
     }
@@ -147,7 +147,7 @@ class EditWorkExperienceDataController extends GetxController {
           }).toList(),
         );
         if (result.success) {
-          Get.back();
+          Get.back(result: true);
         }
         showCustomSnackBar(title: result.message, isError: !result.success);
       } catch (e) {

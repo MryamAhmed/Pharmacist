@@ -1,6 +1,5 @@
 class JobFilterRequest {
   final int? cityId;
-  final int? categoryId;
   final int? minHourRate;
   final int? maxHourRate;
   final List<int>? workplaceType;
@@ -10,7 +9,6 @@ class JobFilterRequest {
 
   JobFilterRequest({
     this.cityId,
-    this.categoryId,
     this.minHourRate,
     this.maxHourRate,
     this.workplaceType,
@@ -22,7 +20,6 @@ class JobFilterRequest {
   Map<String, dynamic> toJson() {
     return {
       "cityId": cityId,
-      "categoryId": categoryId,
       "minHourRate": minHourRate,
       "maxHourRate": maxHourRate,
       "workplaceType": workplaceType,

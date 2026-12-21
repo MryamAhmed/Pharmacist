@@ -27,46 +27,6 @@ class LookupsProvider extends AppProvider {
     );
   }
 
-  Future<ApiResponse<LookupResponseModelList>> getCategories() async {
-    Response<dynamic>? result;
-    do {
-      result = await handleNetworkError(get(EndpointConstants.kGetCategories));
-    } while (await shouldRetry());
-
-    if (result == null || result.body == null) {
-      throw ApiException(LocalKeys.kSomethingWentWrong.tr);
-    }
-    if (!result.isOk) {
-      final message = result.body["message"];
-      throw ApiException(message);
-    }
-    return ApiResponse.fromJson(
-      result.body,
-      (data) => LookupResponseModelList.fromJson(data as List),
-    );
-  }
-
-  Future<ApiResponse<LookupResponseModelList>> getSubCategories() async {
-    Response<dynamic>? result;
-    do {
-      result = await handleNetworkError(
-        get(EndpointConstants.kGetSubCategories),
-      );
-    } while (await shouldRetry());
-
-    if (result == null || result.body == null) {
-      throw ApiException(LocalKeys.kSomethingWentWrong.tr);
-    }
-    if (!result.isOk) {
-      final message = result.body["message"];
-      throw ApiException(message);
-    }
-    return ApiResponse.fromJson(
-      result.body,
-      (data) => LookupResponseModelList.fromJson(data as List),
-    );
-  }
-
   Future<ApiResponse<LookupResponseModelList>> getJobTypes() async {
     Response<dynamic>? result;
     do {

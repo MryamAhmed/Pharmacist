@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
+import 'package:job_finder/app/core/utliz/date_formatter.dart';
 import 'package:job_finder/app/core/values/app_colors.dart';
 import 'package:job_finder/app/core/values/app_text_style.dart';
 import 'package:job_finder/app/core/values/app_values.dart';
@@ -19,7 +20,7 @@ class NotificationCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppPadding.p16),
       decoration: BoxDecoration(
-        color: notification.read ? AppColors.whiteText : AppColors.blueBgCoLor,
+        color: notification.isRead ? AppColors.whiteText : AppColors.blueBgCoLor,
         borderRadius: BorderRadius.circular(20.r),
       ),
       child: Row(
@@ -44,7 +45,7 @@ class NotificationCard extends StatelessWidget {
                 ),
                 const Gap(6),
                 AppText(
-                  text: notification.description,
+                  text: notification.body,
                   maxLines: 3,
                   style: AppTextStyles.englishRegular12,
                 ),
@@ -54,7 +55,7 @@ class NotificationCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     AppText(
-                      text: notification.date,
+                      text: DateFormatter.formatTimeAgo(notification.createdAt),
                       style: AppTextStyles.englishRegular10,
                     ),
                     InkWell(

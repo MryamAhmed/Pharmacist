@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 
 import '../../values/app_values.dart';
 import '../../values/localization/local_keys.dart';
-import '../app_text.dart';
 
 class MultiSelectDialog<T> extends StatelessWidget {
   final List<T> items;
@@ -54,14 +53,15 @@ class MultiSelectDialog<T> extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Get.back(),
-          child: AppText(text: LocalKeys.kCancel.tr),
+          // Plain Text: AppText (LayoutBuilder) breaks AlertDialog's intrinsic sizing.
+          child: Text(LocalKeys.kCancel.tr),
         ),
         TextButton(
           onPressed: () {
             onSubmit(tempSelected.toList());
             Get.back();
           },
-          child: AppText(text: LocalKeys.kOk.tr),
+          child: Text(LocalKeys.kOk.tr),
         ),
       ],
     );

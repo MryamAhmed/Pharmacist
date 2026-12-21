@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:job_finder/app/core/values/app_text_style.dart';
 import 'package:job_finder/app/core/values/localization/local_keys.dart';
-import 'package:job_finder/app/core/widgets/app_text.dart';
 
 import '../values/app_colors.dart';
 
@@ -60,8 +59,10 @@ class PickDateUtil {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: AppText(
-            text: LocalKeys.kSelectYear.tr,
+          // Plain Text on purpose: AppText uses AutoSizeText (LayoutBuilder),
+          // which AlertDialog's intrinsic-size pass can't measure.
+          title: Text(
+            LocalKeys.kSelectYear.tr,
             style: AppTextStyles.englishRegular16,
           ),
           content: SizedBox(

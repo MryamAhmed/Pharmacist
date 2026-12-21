@@ -16,6 +16,7 @@ import '../../../../core/widgets/app_scaffold.dart';
 import '../../../../core/widgets/app_text.dart';
 import '../../../../core/widgets/app_textfield.dart';
 import '../../../../data/models/lookup_response_model.dart';
+import '../../../../core/widgets/app_loading_widget.dart';
 import '../controllers/edit_education_data_controller.dart';
 
 class EditEducationDataView extends GetView<EditEducationDataController> {
@@ -36,7 +37,12 @@ class EditEducationDataView extends GetView<EditEducationDataController> {
           );
         },
       ),
-      body: SingleChildScrollView(
+      // Spinner until every field (and dropdown selection) is filled in.
+      body: GetBuilder<EditEducationDataController>(
+        id: GetBuilderIDs.editScreenInit,
+        builder: (controller) => controller.isInitializing
+            ? const AppLoadingWidget()
+            : SingleChildScrollView(
         child: Form(
           key: controller.formKey,
           child: Column(
@@ -159,6 +165,7 @@ class EditEducationDataView extends GetView<EditEducationDataController> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

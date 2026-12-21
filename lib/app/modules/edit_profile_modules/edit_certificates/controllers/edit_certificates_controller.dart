@@ -40,8 +40,10 @@ class EditCertificatesController extends GetxController {
     try {
       getCertificateLoading = true;
       update([GetBuilderIDs.certificatesView]);
-      await authService.getProfileData();
-      certificates = authService.profileDetailsModel?.certificates ?? [];
+      // Cached profile: no network round trip before showing the list.
+      certificates = List.of(
+        authService.profileDetailsModel?.certificates ?? [],
+      );
       await setCertificateFiles();
     } catch (e) {
       log(e.toString());
@@ -151,7 +153,7 @@ class EditCertificatesController extends GetxController {
         certificatesList: certificates,
       );
       if (result.success) {
-        Get.back();
+        Get.back(result: true);
       }
       showCustomSnackBar(title: result.message, isError: !result.success);
     } catch (e) {

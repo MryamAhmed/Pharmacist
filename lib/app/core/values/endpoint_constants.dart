@@ -6,8 +6,6 @@ class EndpointConstants {
   static String kGetGraduateLevels = "/api/Lookup/Graduate-levels";
   static String kGetJobStatuses = "/api/Lookup/Job-statuses";
   static String kGetJobTypes = "/api/Lookup/Job-types";
-  static String kGetCategories = "/api/Lookup/Categorise";
-  static String kGetSubCategories = "/api/Lookup/SubCategorise";
   static String kGetPositionLevels = "/api/Lookup/Position-levels";
   static String kGetWorkplaceTypes = "/api/Lookup/Workplace-types";
   static String kGetCities = "/api/Lookup/Cities";
@@ -23,12 +21,13 @@ class EndpointConstants {
   static String kUpdateSkills = "/api/DoctorProfile/Update-Skill";
   static String kAddSkill = "/api/Skill";
   static String kGetSkills = "/api/Skill";
-  static String kGetJobs = "/api/Jobs";
+  static String kGetJobs = "/api/Jobs/Search";
   static String kGetSavedJobs = "/api/SavedJobs";
   static String kSaveJob(String id) => "/api/SavedJobs/SaveJob/$id";
   static String kRemoveSavedJob(String id) =>
       "/api/SavedJobs/RemoveSavedJob/$id";
   static String kGetJobDetails(String id) => "/api/Jobs/$id";
+  static String kGetNotifications = "/api/Notifications";
   static String kApplyForJob = "/api/Applications";
   static String kGetProfile = "/api/DoctorProfile";
   static String kForgotPassword = "/api/Auth/Send-Otp";

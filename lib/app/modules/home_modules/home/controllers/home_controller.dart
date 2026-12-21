@@ -1,7 +1,7 @@
 import 'dart:developer';
 
 import 'package:get/get.dart';
-import 'package:job_finder/app/core/utliz/custom_snackbar.dart';
+import 'package:job_finder/app/core/utliz/save_job_mixin.dart';
 import 'package:job_finder/app/core/values/localization/route_parameters.dart';
 import 'package:job_finder/app/data/services/auth_service.dart';
 
@@ -11,8 +11,9 @@ import '../../../../data/providers/jobs_provider.dart';
 import '../../../../routes/app_pages.dart';
 import '../../app_navigation/controllers/app_navigation_controller.dart';
 
-class HomeController extends GetxController {
+class HomeController extends GetxController with SaveJobMixin {
   final AuthService authService = Get.find<AuthService>();
+  @override
   final JobsProvider jobsProvider = Get.find<JobsProvider>();
   PharmacyJobsList? jobsList;
   bool isLoadingJobs = false;
@@ -21,6 +22,8 @@ class HomeController extends GetxController {
   void onInit() {
     super.onInit();
     getJobs();
+    // Keep the profile-completion card current (silent, no loader).
+    authService.getProfileData();
   }
 
   void getJobs() async {
@@ -39,38 +42,6 @@ class HomeController extends GetxController {
     }
   }
 
-  void onTapSave({required bool isSaved, required String jobId}) {
-    if (isSaved) {
-      unSaveJob(jobId);
-    } else {
-      saveJob(jobId);
-    }
-  }
-
-  void saveJob(String jobId) async {
-    try {
-      final result = await jobsProvider.saveJob(jobId: jobId);
-      showCustomSnackBar(title: result.message, isError: !result.success);
-      if (result.success) {
-        getJobs();
-      }
-    } catch (e) {
-      log(e.toString());
-    }
-  }
-
-  void unSaveJob(String jobId) async {
-    try {
-      final result = await jobsProvider.removeSavedJob(jobId: jobId);
-      showCustomSnackBar(title: result.message, isError: !result.success);
-      if (result.success) {
-        getJobs();
-      }
-    } catch (e) {
-      log(e.toString());
-    }
-  }
-
   @override
   void onReady() {
     super.onReady();
@@ -81,16 +52,23 @@ class HomeController extends GetxController {
     super.onClose();
   }
 
-  void navigateToJobDetails(String? jobId) {
+  void navigateToJobDetails(String? jobId, {bool isSaved = false}) {
     if (jobId == null) return;
-    Get.toNamed(Routes.JOB_DETAILS, arguments: {RouteParameters.jobId: jobId});
+    Get.toNamed(Routes.JOB_DETAILS, arguments: {
+        RouteParameters.jobId: jobId,
+        RouteParameters.isSaved: isSaved,
+      });
   }
 
   void navigateToNotifications() {
     Get.toNamed(Routes.NOTIFICATIONS);
   }
 
+  void navigateToAllJobs() {
+    Get.find<AppNavigationController>().onTabSelected(2);
+  }
+
   void navigateToEditProfile() {
-    Get.find<AppNavigationController>().onTabSelected(4);
+    Get.find<AppNavigationController>().onTabSelected(3);
   }
 }

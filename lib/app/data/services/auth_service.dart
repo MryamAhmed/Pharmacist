@@ -119,6 +119,7 @@ class AuthService extends GetxController {
         if (profileDetailsModel!.doctor?.userName != null) {
           updateUserName(profileDetailsModel!.doctor!.userName!);
         }
+        update([GetBuilderIDs.profileCompletion]);
       } else {
         showCustomSnackBar(title: result.message);
       }

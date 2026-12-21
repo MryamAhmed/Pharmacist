@@ -9,6 +9,7 @@ import 'package:job_finder/app/modules/home_modules/profile/views/widgets/experi
 import 'package:job_finder/app/modules/home_modules/profile/views/widgets/profile_header_widget.dart';
 import 'package:job_finder/app/modules/home_modules/profile/views/widgets/skills_card_widget.dart';
 
+import '../../../../core/values/app_colors.dart';
 import '../../../../core/values/app_values.dart';
 import '../../../../core/values/localization/get_builder_ids.dart';
 import '../controllers/profile_controller.dart';
@@ -28,7 +29,11 @@ class ProfileView extends GetView<ProfileController> {
                   children: [
                     const ProfileHeaderWidget(),
                     Expanded(
-                      child: SingleChildScrollView(
+                      child: RefreshIndicator(
+                        onRefresh: controller.getProfileData,
+                        color: AppColors.primaryColor,
+                        child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppPadding.p24,
                           vertical: AppPadding.p16,
@@ -60,6 +65,7 @@ class ProfileView extends GetView<ProfileController> {
                             ),
                           ],
                         ),
+                      ),
                       ),
                     ),
                   ],

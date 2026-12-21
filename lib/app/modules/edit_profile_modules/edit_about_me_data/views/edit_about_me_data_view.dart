@@ -20,6 +20,7 @@ import '../../../../core/widgets/app_textfield.dart';
 import '../../../../core/widgets/select_gender_widget.dart';
 import '../../../../core/widgets/upload_photo_widget.dart';
 import '../../../../data/models/lookup_response_model.dart';
+import '../../../../core/widgets/app_loading_widget.dart';
 import '../controllers/edit_about_me_data_controller.dart';
 
 class EditAboutMeDataView extends GetView<EditAboutMeDataController> {
@@ -40,7 +41,12 @@ class EditAboutMeDataView extends GetView<EditAboutMeDataController> {
           );
         },
       ),
-      body: SingleChildScrollView(
+      // Spinner until every field (and dropdown selection) is filled in.
+      body: GetBuilder<EditAboutMeDataController>(
+        id: GetBuilderIDs.editScreenInit,
+        builder: (controller) => controller.isInitializing
+            ? const AppLoadingWidget()
+            : SingleChildScrollView(
         child: Form(
           key: controller.formKey,
           child: Column(
@@ -244,6 +250,7 @@ class EditAboutMeDataView extends GetView<EditAboutMeDataController> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
