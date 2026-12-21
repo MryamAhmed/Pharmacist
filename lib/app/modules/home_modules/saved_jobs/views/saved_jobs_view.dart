@@ -48,13 +48,16 @@ class SavedJobsView extends GetView<SavedJobsController> {
                           onTap: () {
                             controller.navigateToJobDetails(
                               controller.jobsList!.data![index].id,
+                              isSaved:
+                                  controller.jobsList!.data![index].isSaved ??
+                                  true,
                             );
                           },
                           child: JobCardWidget(
                             job: controller.jobsList!.data![index],
                             onSave: () {
                               controller.unSaveJob(
-                                controller.jobsList!.data![index].id!,
+                                controller.jobsList!.data![index],
                               );
                             },
                           ),

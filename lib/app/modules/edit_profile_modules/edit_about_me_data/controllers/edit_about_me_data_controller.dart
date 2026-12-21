@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:job_finder/app/data/models/doctor_request_model.dart';
+import 'package:job_finder/app/data/models/doctor_response_model.dart';
 import 'package:job_finder/app/data/models/lookup_response_model.dart';
 import 'package:job_finder/app/data/providers/profile_provider.dart';
 import 'package:job_finder/app/data/services/auth_service.dart';
@@ -39,6 +40,7 @@ class EditAboutMeDataController extends GetxController {
   Gender selectedGender = Gender.Male;
   PlatformFile? profilePhoto;
   bool isSaveLoading = false;
+  bool isInitializing = true;
   bool isLoadingNationalities = false;
   bool isLoadingCities = false;
   bool isLoadingWorkAreas = false;
@@ -51,68 +53,105 @@ class EditAboutMeDataController extends GetxController {
     _initData();
   }
 
-  Future<void> _initData() async {
-    await Future.wait([getNationalities(), getCities()]);
+  // Lookup lists rarely change: keep them in memory so reopening the screen
+  // doesn't wait on the network again.
+  static LookupResponseModelList? _nationalitiesCache;
+  static LookupResponseModelList? _citiesCache;
 
-    await getCurrentData();
+  Future<void> _initData() async {
+    try {
+      // 1) Everything that is already known fills in synchronously.
+      final model = authService.profileDetailsModel?.doctor;
+      if (model != null) _fillBasicFields(model);
+      // 2) Dropdown options come in (cached after the first time).
+      await Future.wait([getNationalities(), getCities()]);
+      if (model == null) return;
+      await _selectLookups(model);
+      // 3) The photo is decoded last: it is the slowest part.
+      await _restorePhoto(model);
+    } catch (e) {
+      log(e.toString());
+    } finally {
+      isInitializing = false;
+      update([GetBuilderIDs.editScreenInit]);
+    }
   }
 
-  Future<void> getCurrentData() async {
+  void _fillBasicFields(DoctorResponseModel model) {
+    idNumberController.text = model.idNumber ?? "";
+    phoneNumberController.text = model.phoneNumber ?? "";
+    yearsOfExperienceController.text =
+        model.yearsOfExperience?.toString() ?? "";
+    dateOfBirthController.text = DateFormatter.formatStringDateLong(
+      stringDate: model.dateOfBirth ?? "",
+    );
+    selectedBirthDate = model.dateOfBirth != null
+        ? DateTime.tryParse(model.dateOfBirth!)
+        : null;
+    selectedGender = _parseGender(model.gender);
+    selectedLanguages = List.of(model.languages);
+    update([
+      GetBuilderIDs.genderSelectButton,
+      GetBuilderIDs.languageSelectButton,
+    ]);
+  }
+
+  Future<void> _selectLookups(DoctorResponseModel model) async {
+    selectedNationality = nationalities?.data?.firstWhereOrNull(
+      (n) => n.id == model.nationalityId,
+    );
+    selectedCity = cities?.data?.firstWhereOrNull((c) => c.id == model.cityId);
+    update([
+      GetBuilderIDs.nationalitySelectButton,
+      GetBuilderIDs.citySelectButton,
+    ]);
+    // Work areas depend on the city, so load them before restoring the saved
+    // preferred work area.
+    final cityId = selectedCity?.id;
+    if (cityId != null) {
+      await getWorkAreas(cityId);
+      selectedWorkArea = workAreas?.data?.firstWhereOrNull(
+        (a) => a.id == model.preferredWorkAreaId,
+      );
+      update([GetBuilderIDs.workAreaSelectButton]);
+    }
+  }
+
+  Future<void> _restorePhoto(DoctorResponseModel model) async {
+    final picture = model.profilePicture;
+    if (picture == null || picture.isEmpty) return;
     try {
-      await authService.getProfileData();
-      final model = authService.profileDetailsModel?.doctor;
-      if (model != null) {
-        idNumberController.text = model.idNumber ?? "";
-        phoneNumberController.text = model.phoneNumber ?? "";
-        yearsOfExperienceController.text =
-            model.yearsOfExperience?.toString() ?? "";
-        dateOfBirthController.text = DateFormatter.formatStringDateLong(
-          stringDate: model.dateOfBirth ?? "",
-        );
-        selectedBirthDate = model.dateOfBirth != null
-            ? DateTime.tryParse(model.dateOfBirth!)
-            : null;
-
-        selectedGender = model.gender == 1 ? Gender.Male : Gender.Female;
-        selectedNationality = nationalities?.data?.firstWhereOrNull(
-          (n) => n.id == model.nationalityId,
-        );
-        final selectedCity = cities?.data?.firstWhereOrNull(
-          (c) => c.id == model.cityId,
-        );
-        onSelectCity(selectedCity);
-
-        selectedLanguages = model.languages;
-        if (model.profilePicture != null && model.profilePicture!.isNotEmpty) {
-          final currentProfilePhoto = await UploadFilesUtils.base64ToFile(
-            model.profilePicture!,
-          );
-          profilePhoto = PlatformFile(
-            name: currentProfilePhoto.path.split('/').last,
-            path: currentProfilePhoto.path,
-            size: await currentProfilePhoto.length(),
-          );
-        }
-        update([
-          GetBuilderIDs.genderSelectButton,
-          GetBuilderIDs.nationalitySelectButton,
-          GetBuilderIDs.citySelectButton,
-          GetBuilderIDs.languageSelectButton,
-          GetBuilderIDs.profilePhotoUpload,
-        ]);
-      }
+      final file = await UploadFilesUtils.base64ToFile(picture);
+      profilePhoto = PlatformFile(
+        name: file.path.split('/').last,
+        path: file.path,
+        size: await file.length(),
+      );
+      update([GetBuilderIDs.profilePhotoUpload]);
     } catch (e) {
       log(e.toString());
     }
   }
 
+  /// The API returns the gender as text ("Male"/"Female"); older payloads used
+  /// 1/2. Anything unknown falls back to male.
+  Gender _parseGender(String? value) {
+    final v = value?.trim().toLowerCase();
+    return (v == 'female' || v == '2') ? Gender.Female : Gender.Male;
+  }
+
   Future<void> getNationalities() async {
+    if (_nationalitiesCache != null) {
+      nationalities = _nationalitiesCache;
+      return;
+    }
     isLoadingNationalities = true;
     update([GetBuilderIDs.nationalitySelectButton]);
     try {
       final result = await profileProvider.getNationalities();
       if (result.data != null) {
         nationalities = result.data!;
+        _nationalitiesCache = nationalities;
       }
     } catch (e) {
       log(e.toString());
@@ -123,12 +162,17 @@ class EditAboutMeDataController extends GetxController {
   }
 
   Future<void> getCities() async {
+    if (_citiesCache != null) {
+      cities = _citiesCache;
+      return;
+    }
     isLoadingCities = true;
     update([GetBuilderIDs.citySelectButton]);
     try {
       final result = await profileProvider.getCities();
       if (result.data != null) {
         cities = result.data!;
+        _citiesCache = cities;
       }
     } catch (e) {
       log(e.toString());
@@ -287,7 +331,7 @@ class EditAboutMeDataController extends GetxController {
           ),
         );
         if (result.success) {
-          Get.back();
+          Get.back(result: true);
         }
         showCustomSnackBar(title: result.message, isError: !result.success);
       } catch (e) {

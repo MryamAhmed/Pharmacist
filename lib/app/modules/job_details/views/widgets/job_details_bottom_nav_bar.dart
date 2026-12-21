@@ -6,6 +6,7 @@ import 'package:job_finder/app/modules/job_details/controllers/job_details_contr
 
 import '../../../../core/values/app_colors.dart';
 import '../../../../core/values/app_values.dart';
+import '../../../../core/values/localization/get_builder_ids.dart';
 import '../../../../core/values/localization/local_keys.dart';
 import '../../../../core/widgets/App_button.dart';
 
@@ -18,7 +19,7 @@ class JobDetailsBottomNavBar extends GetView<JobDetailsController> {
       children: [
         GestureDetector(
           onTap: () {
-            controller.saveJob();
+            controller.toggleSave();
           },
           child: Container(
             height: 50.h,
@@ -28,9 +29,12 @@ class JobDetailsBottomNavBar extends GetView<JobDetailsController> {
               color: AppColors.whiteText,
               borderRadius: BorderRadius.circular(16.r),
             ),
-            child: const Icon(
-              Icons.bookmark_border,
-              color: AppColors.primaryColor,
+            child: GetBuilder<JobDetailsController>(
+              id: GetBuilderIDs.jobSaveButton,
+              builder: (controller) => Icon(
+                controller.isSaved ? Icons.bookmark : Icons.bookmark_border,
+                color: AppColors.primaryColor,
+              ),
             ),
           ),
         ),

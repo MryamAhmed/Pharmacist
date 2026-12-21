@@ -7,7 +7,7 @@ import 'package:job_finder/app/modules/home_modules/job_search/controllers/job_s
 
 import '../../../../core/utliz/custom_snackbar.dart';
 import '../../../../core/values/localization/get_builder_ids.dart';
-import '../../../../data/models/job_filter_request_model.dart';
+import '../../../../data/models/job_filter_state.dart';
 import '../../../../data/models/lookup_response_model.dart';
 import '../../../../data/providers/jobs_provider.dart';
 import '../../../../data/providers/lookups_provider.dart';
@@ -20,8 +20,6 @@ class SetFilterController extends GetxController {
 
   final TextEditingController experienceController = TextEditingController();
   final FocusNode experienceFocusNode = FocusNode();
-  LookupResponseModelList? categories;
-  LookupResponseModelList? subCategories;
   LookupResponseModelList? cities;
   LookupResponseModelList? positionLevel;
   LookupResponseModelList? jobTypes;
@@ -29,62 +27,67 @@ class SetFilterController extends GetxController {
 
   List<LookupResponseModel> selectedJobTypes = [];
   List<LookupResponseModel> selectedWorkPlaces = [];
-  LookupResponseModel? selectedCategory;
-  LookupResponseModel? selectedSubCategory;
   LookupResponseModel? selectedCity;
   LookupResponseModel? selectedPositionLevel;
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-  RangeValues salaryRange = const RangeValues(10, 40);
+  RangeValues salaryRange = _defaultSalaryRange;
 
-  bool isLoadingCategories = false;
-  bool isLoadingSubCategories = false;
   bool isLoadingCities = false;
   bool isLoadingJobTypes = false;
   bool isLoadingWorkPlaces = false;
   bool isLoadingPositionLevels = false;
   bool isLoadingApply = false;
 
+  static const RangeValues _defaultSalaryRange = RangeValues(10, 40);
+  bool salaryTouched = false;
+
   @override
   void onInit() {
     super.onInit();
-    getCategories();
-    getSubCategories();
-    getCities();
-    getJobTypes();
-    getPositionLevels();
-    getWorkPlaceTypes();
+    _loadLookupsAndRestore();
   }
 
-  Future<void> getCategories() async {
-    isLoadingCategories = true;
-    update([GetBuilderIDs.selectCategory]);
-    try {
-      final result = await lookupsProvider.getCategories();
-      if (result.data != null) {
-        categories = result.data!;
-      }
-    } catch (e) {
-      log(e.toString());
-    } finally {
-      isLoadingCategories = false;
-      update([GetBuilderIDs.selectCategory]);
-    }
+  Future<void> _loadLookupsAndRestore() async {
+    await Future.wait([
+      getCities(),
+      getJobTypes(),
+      getPositionLevels(),
+      getWorkPlaceTypes(),
+    ]);
+    _restoreCurrentFilter();
   }
 
-  Future<void> getSubCategories() async {
-    isLoadingSubCategories = true;
-    update([GetBuilderIDs.selectSubCategory]);
-    try {
-      final result = await lookupsProvider.getSubCategories();
-      if (result.data != null) {
-        subCategories = result.data!;
-      }
-    } catch (e) {
-      log(e.toString());
-    } finally {
-      isLoadingSubCategories = false;
-      update([GetBuilderIDs.selectSubCategory]);
+  /// Reopening the screen shows what is currently applied. The saved models
+  /// come from an older request, so they are matched by id against the new
+  /// lists (the dropdowns compare by instance).
+  void _restoreCurrentFilter() {
+    if (!Get.isRegistered<JobSearchController>()) return;
+    final current = Get.find<JobSearchController>().filter;
+    if (current.isEmpty) return;
+    selectedCity = cities?.data?.firstWhereOrNull(
+      (e) => e.id == current.city?.id,
+    );
+    selectedPositionLevel = positionLevel?.data?.firstWhereOrNull(
+      (e) => e.id == current.positionLevel?.id,
+    );
+    selectedJobTypes = (jobTypes?.data ?? [])
+        .where((e) => current.jobTypes.any((x) => x.id == e.id))
+        .toList();
+    selectedWorkPlaces = (workPlaces?.data ?? [])
+        .where((e) => current.workPlaces.any((x) => x.id == e.id))
+        .toList();
+    if (current.salary != null) {
+      salaryRange = current.salary!;
+      salaryTouched = true;
     }
+    experienceController.text = current.experience?.toString() ?? '';
+    update([
+      GetBuilderIDs.selectCity,
+      GetBuilderIDs.selectPositionLevel,
+      GetBuilderIDs.jobTypeSelect,
+      GetBuilderIDs.workPlaceSelect,
+      GetBuilderIDs.salaryRangeSlider,
+    ]);
   }
 
   Future<void> getCities() async {
@@ -151,16 +154,6 @@ class SetFilterController extends GetxController {
     }
   }
 
-  void onSelectCategory(LookupResponseModel? value) {
-    selectedCategory = value;
-    update([GetBuilderIDs.selectCategory]);
-  }
-
-  void onSelectSubCategory(LookupResponseModel? value) {
-    selectedSubCategory = value;
-    update([GetBuilderIDs.selectSubCategory]);
-  }
-
   void onSelectCity(LookupResponseModel? value) {
     selectedCity = value;
     update([GetBuilderIDs.selectCity]);
@@ -183,32 +176,26 @@ class SetFilterController extends GetxController {
 
   void updateSalaryRange(RangeValues values) {
     salaryRange = values;
+    salaryTouched = true;
     update([GetBuilderIDs.salaryRangeSlider]);
   }
 
   void onApply() async {
+    if (isLoadingApply) return;
     try {
       isLoadingApply = true;
       update([GetBuilderIDs.applyButton]);
-      final result = await jobsProvider.getJobsList(
-        filter: JobFilterRequest(
-          cityId: selectedCity?.id,
-          categoryId: selectedCategory?.id,
-          minHourRate: salaryRange.start.toInt(),
-          maxHourRate: salaryRange.end.toInt(),
-          jobType: selectedJobTypes.map((e) => e.id ?? 0).toList(),
-          positionLevel: selectedPositionLevel?.id,
-          workplaceType: selectedWorkPlaces.map((e) => e.id ?? 0).toList(),
-        ),
+      final state = JobFilterState(
+        city: selectedCity,
+        jobTypes: List.of(selectedJobTypes),
+        workPlaces: List.of(selectedWorkPlaces),
+        positionLevel: selectedPositionLevel,
+        // The slider always has a value; only count it once it was moved.
+        salary: salaryTouched ? salaryRange : null,
+        experience: int.tryParse(experienceController.text.trim()),
       );
-      if (result.success) {
-        if (Get.isRegistered<JobSearchController>()) {
-          Get.find<JobSearchController>().setJobsFromFilter(result.data);
-        }
-        Get.back();
-      } else {
-        showCustomSnackBar(title: result.message);
-      }
+      await Get.find<JobSearchController>().applyFilter(state);
+      Get.back();
     } catch (e) {
       log(e.toString());
       showCustomSnackBar(title: LocalKeys.kSomethingWentWrong.tr);

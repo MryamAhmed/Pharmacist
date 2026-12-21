@@ -37,21 +37,15 @@ class AppNavigationView extends GetView<AppNavigationController> {
               BottomNavItem(
                 selectedAsset: Assets.images.icons.searchFilled,
                 unSelectedAsset: Assets.images.icons.search,
+                highlightWhenSelected: true,
                 index: 2,
-                current: current,
-                onTap: controller.onTabSelected,
-              ),
-              BottomNavItem(
-                selectedAsset: Assets.images.icons.chatFilled,
-                unSelectedAsset: Assets.images.icons.chat,
-                index: 3,
                 current: current,
                 onTap: controller.onTabSelected,
               ),
               BottomNavItem(
                 selectedAsset: Assets.images.icons.userFilled,
                 unSelectedAsset: Assets.images.icons.user,
-                index: 4,
+                index: 3,
                 current: current,
                 onTap: controller.onTabSelected,
               ),

@@ -44,6 +44,7 @@ class JobDetailsView extends GetView<JobDetailsController> {
                       Padding(
                         padding: const EdgeInsets.all(AppPadding.p24),
                         child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             GetBuilder<JobDetailsController>(
                               id: GetBuilderIDs.currentDetailsType,

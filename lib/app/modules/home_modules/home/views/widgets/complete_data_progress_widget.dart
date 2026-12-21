@@ -8,7 +8,9 @@ import 'package:job_finder/app/core/values/app_values.dart';
 import 'package:job_finder/app/core/widgets/App_button.dart';
 import 'package:job_finder/app/core/widgets/app_text.dart';
 
+import '../../../../../core/values/localization/get_builder_ids.dart';
 import '../../../../../core/values/localization/local_keys.dart';
+import '../../../../../data/services/auth_service.dart';
 import '../../controllers/home_controller.dart';
 
 class CompleteDataProgressWidget extends GetView<HomeController> {
@@ -51,25 +53,41 @@ class CompleteDataProgressWidget extends GetView<HomeController> {
           ),
           const Gap(16),
 
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              SizedBox(
-                height: 60.spMin,
-                width: 60.spMin,
-                child: CircularProgressIndicator(
-                  value: 0.25,
-                  strokeWidth: 10.w,
-                  color: AppColors.yellowColor,
-                  backgroundColor: AppColors.whiteText,
-                  strokeCap: StrokeCap.round,
-                ),
-              ),
-              AppText(
-                text: "${(0.25 * 100).toInt().toString()}%",
-                style: AppTextStyles.englishBold16,
-              ),
-            ],
+          GetBuilder<AuthService>(
+            id: GetBuilderIDs.profileCompletion,
+            builder: (authService) {
+              final int percentage =
+                  authService.profileDetailsModel?.completionPercentage ?? 0;
+              return Stack(
+                alignment: Alignment.center,
+                children: [
+                  SizedBox(
+                    height: 72.spMin,
+                    width: 72.spMin,
+                    child: CircularProgressIndicator(
+                      value: percentage / 100,
+                      strokeWidth: 8.w,
+                      color: AppColors.yellowColor,
+                      backgroundColor: AppColors.whiteText,
+                      strokeCap: StrokeCap.round,
+                    ),
+                  ),
+                  // Sized to sit inside the ring's inner circle ("100%" fits).
+                  SizedBox(
+                    width: 46.spMin,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        "$percentage%",
+                        style: AppTextStyles.englishBold16.copyWith(
+                          fontSize: 13.sp,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),

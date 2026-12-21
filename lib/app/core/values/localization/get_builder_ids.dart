@@ -26,6 +26,11 @@ class GetBuilderIDs {
   static const String homeBottomNav = "homeBottomNav";
   static const String recentJobs = "recentJobs";
   static const String savedJobs = "savedJobs";
+  static const String editScreenInit = "editScreenInit";
+  static const String jobSortButton = "jobSortButton";
+  static const String jobSaveButton = "jobSaveButton";
+  static const String notificationsList = "notificationsList";
+  static const String profileCompletion = "profileCompletion";
   static const String forgetPasswordButton = "forgetPasswordButton";
   static const String resetPasswordButton = "resetPasswordButton";
   static const String verifyButton = "verifyButton";
@@ -33,9 +38,7 @@ class GetBuilderIDs {
   static const String jobDetailsView = "jobDetailsView";
   static const String currentDetailsType = "currentDetailsType";
   static const String quickFiltersList = "quickFiltersList";
-  static const String selectCategory = "selectCategory";
   static const String selectCity = "selectCity";
-  static const String selectSubCategory = "selectSubCategory";
   static const String selectPositionLevel = "selectPositionLevel";
   static const String jobTypeSelect = "jobTypeSelect";
   static const String workPlaceSelect = "workPlaceSelect";

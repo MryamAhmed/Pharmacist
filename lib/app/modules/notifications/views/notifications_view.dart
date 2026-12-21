@@ -6,6 +6,8 @@ import 'package:job_finder/app/core/widgets/app_scaffold.dart';
 import 'package:job_finder/app/modules/notifications/views/widgets/notification_card.dart';
 
 import '../../../../gen/assets.gen.dart';
+import '../../../core/values/localization/get_builder_ids.dart';
+import '../../../core/widgets/app_loading_widget.dart';
 import '../../../core/widgets/empty_widget.dart';
 import '../controllers/notifications_controller.dart';
 
@@ -16,13 +18,22 @@ class NotificationsView extends GetView<NotificationsController> {
     return AppScaffold(
       appBarTitle: LocalKeys.kNotifications.tr,
       showAppBar: true,
-      body: controller.notifications.isEmpty
-          ? EmptyWidget(
+      body: GetBuilder<NotificationsController>(
+        id: GetBuilderIDs.notificationsList,
+        builder: (controller) {
+          if (controller.isLoading) {
+            return const Center(child: AppLoadingWidget());
+          }
+          if (controller.notifications.isEmpty) {
+            return EmptyWidget(
               title: LocalKeys.kNoNotifications.tr,
               description: LocalKeys.kNoNotificationsDesc.tr,
               image: Assets.images.icons.emptyNotification.path,
-            )
-          : ListView.separated(
+            );
+          }
+          return RefreshIndicator(
+            onRefresh: controller.getNotifications,
+            child: ListView.separated(
               padding: EdgeInsets.zero,
               itemBuilder: (context, index) => NotificationCard(
                 notification: controller.notifications[index],
@@ -30,6 +41,9 @@ class NotificationsView extends GetView<NotificationsController> {
               separatorBuilder: (context, index) => const Gap(12),
               itemCount: controller.notifications.length,
             ),
+          );
+        },
+      ),
     );
   }
 }

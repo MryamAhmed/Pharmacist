@@ -12,6 +12,7 @@ import '../../../../../gen/assets.gen.dart';
 import '../../../../core/values/app_text_style.dart';
 import '../../../../core/values/localization/local_keys.dart';
 import '../../../../core/widgets/app_text.dart';
+import '../../../../data/services/auth_service.dart';
 import '../controllers/home_controller.dart';
 
 class HomeView extends GetView<HomeController> {
@@ -49,9 +50,22 @@ class HomeView extends GetView<HomeController> {
               ),
             ],
           ),
-          const Gap(24),
-          const CompleteDataProgressWidget(),
-          const Gap(16),
+          // Hidden once the profile is 100% complete.
+          GetBuilder<AuthService>(
+            id: GetBuilderIDs.profileCompletion,
+            builder: (authService) {
+              final int percentage =
+                  authService.profileDetailsModel?.completionPercentage ?? 0;
+              if (percentage >= 100) return const Gap(24);
+              return const Column(
+                children: [
+                  Gap(24),
+                  CompleteDataProgressWidget(),
+                  Gap(16),
+                ],
+              );
+            },
+          ),
           GetBuilder<HomeController>(
             id: GetBuilderIDs.recentJobs,
             builder: (controller) => controller.isLoadingJobs
@@ -74,9 +88,12 @@ class HomeView extends GetView<HomeController> {
                             text: LocalKeys.kRecentJobList.tr,
                             style: AppTextStyles.englishBold16,
                           ),
-                          AppText(
-                            text: LocalKeys.kViewAll.tr,
-                            style: AppTextStyles.englishRegular13Underline,
+                          InkWell(
+                            onTap: controller.navigateToAllJobs,
+                            child: AppText(
+                              text: LocalKeys.kViewAll.tr,
+                              style: AppTextStyles.englishRegular13Underline,
+                            ),
                           ),
                         ],
                       ),
@@ -90,16 +107,16 @@ class HomeView extends GetView<HomeController> {
                           onTap: () {
                             controller.navigateToJobDetails(
                               controller.jobsList!.data![index].id,
+                              isSaved:
+                                  controller.jobsList!.data![index].isSaved ??
+                                  false,
                             );
                           },
                           child: JobCardWidget(
                             job: controller.jobsList!.data![index],
                             onSave: () {
-                              controller.onTapSave(
-                                isSaved:
-                                    controller.jobsList!.data![index].isSaved ??
-                                    false,
-                                jobId: controller.jobsList!.data![index].id!,
+                              controller.toggleSaveJob(
+                                controller.jobsList!.data![index],
                               );
                             },
                           ),

@@ -18,7 +18,6 @@ class AppNavigationController extends GetxController {
       const HomeView(),
       const SavedJobsView(),
       const JobSearchView(),
-      Container(),
       const ProfileView(),
     ];
   }

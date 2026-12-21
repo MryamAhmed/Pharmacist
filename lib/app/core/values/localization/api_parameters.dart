@@ -12,7 +12,6 @@ class ApiParameters {
   static const String jobId = 'jobId';
   static const String notes = 'notes';
   static const String cityId = 'CityId';
-  static const String categoryId = 'CategoryId';
   static const String minHourRate = 'MinHourRate';
   static const String maxHourRate = 'MaxHourRate';
   static const String workplaceType = 'WorkplaceType';

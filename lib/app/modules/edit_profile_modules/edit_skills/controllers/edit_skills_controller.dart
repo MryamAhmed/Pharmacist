@@ -35,10 +35,10 @@ class EditSkillsController extends GetxController {
     searchController.addListener(onSearchChanged);
   }
 
-  void setCurrentSkills() async {
-    await authService.getProfileData();
-    selectedSkills = authService.profileDetailsModel?.skills ?? [];
-    update([GetBuilderIDs.skillsSelector]);
+  /// Uses the cached profile (kept fresh by Home / Profile), so the selected
+  /// skills show immediately. Copied so edits don't touch the cache until saved.
+  void setCurrentSkills() {
+    selectedSkills = List.of(authService.profileDetailsModel?.skills ?? []);
   }
 
   void getSkills() async {
@@ -155,7 +155,7 @@ class EditSkillsController extends GetxController {
       );
 
       if (result.success) {
-        Get.back();
+        Get.back(result: true);
       }
       showCustomSnackBar(title: result.message, isError: !result.success);
     } catch (e) {

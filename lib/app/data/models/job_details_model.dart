@@ -13,6 +13,7 @@ class JobDetailsModel {
   String? requirements;
   String? qualification;
   String? facilities;
+  bool? isSaved;
   JobDetailsModel({
     this.id,
     this.position,
@@ -28,6 +29,7 @@ class JobDetailsModel {
     this.requirements,
     this.qualification,
     this.facilities,
+    this.isSaved,
   });
 
   JobDetailsModel.fromJson(Map<String, dynamic> json) {
@@ -44,5 +46,7 @@ class JobDetailsModel {
     jobTitle = json['jobTitle'];
     requirements = json['requirements'];
     qualification = json['qualification'];
+    facilities = json['facilities'];
+    isSaved = json['isSaved'];
   }
 }

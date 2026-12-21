@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:job_finder/app/modules/home_modules/profile/controllers/profile_controller.dart';
 
 import '../../../../../../gen/assets.gen.dart';
+import '../../../../../core/values/app_colors.dart';
 import '../../../../../core/values/app_text_style.dart';
 import '../../../../../core/values/app_values.dart';
 import '../../../../../core/values/localization/get_builder_ids.dart';
@@ -38,13 +39,24 @@ class ProfileHeaderWidget extends GetView<ProfileController> {
               builder: (controller) {
                 return GestureDetector(
                   onTap: controller.onTapProfilePhoto,
-                  child: CircleAvatar(
-                    radius: 30.spMin,
-                    backgroundImage: controller.profilePhoto != null
-                        ? FileImage(controller.profilePhoto!)
-                        : AssetImage(Assets.images.backgrounds.userImage.path)
-                              as ImageProvider,
-                  ),
+                  child: controller.profilePhoto != null
+                      ? CircleAvatar(
+                          radius: 30.spMin,
+                          backgroundImage: FileImage(controller.profilePhoto!),
+                        )
+                      // No photo yet: neutral circle with the person icon.
+                      : CircleAvatar(
+                          radius: 30.spMin,
+                          backgroundColor: AppColors.whiteText,
+                          child: Assets.images.icons.user.svg(
+                            height: 34.spMin,
+                            width: 34.spMin,
+                            colorFilter: const ColorFilter.mode(
+                              AppColors.primaryColor,
+                              BlendMode.srcIn,
+                            ),
+                          ),
+                        ),
                 );
               },
             ),
@@ -63,6 +75,7 @@ class ProfileHeaderWidget extends GetView<ProfileController> {
               ),
             ),
             InkWell(
+              onTap: controller.onTapShare,
               child: Assets.images.icons.share.svg(
                 height: 24.spMin,
                 width: 24.spMin,

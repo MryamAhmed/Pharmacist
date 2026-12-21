@@ -44,44 +44,6 @@ class SetFilterView extends GetView<SetFilterController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AppText(
-                text: LocalKeys.kCategory.tr,
-                style: AppTextStyles.englishSemiBold12,
-              ),
-              const Gap(8),
-              GetBuilder<SetFilterController>(
-                id: GetBuilderIDs.selectCategory,
-                builder: (controller) {
-                  return AppCustomDropDown<LookupResponseModel>(
-                    items: controller.categories?.data ?? [],
-                    value: controller.selectedCategory,
-                    onChanged: (LookupResponseModel? value) {
-                      controller.onSelectCategory(value);
-                    },
-                    itemLabel: (item) => item.name ?? "",
-                  );
-                },
-              ),
-              const Gap(12),
-              AppText(
-                text: LocalKeys.kSubCategory.tr,
-                style: AppTextStyles.englishSemiBold12,
-              ),
-              const Gap(8),
-              GetBuilder<SetFilterController>(
-                id: GetBuilderIDs.selectSubCategory,
-                builder: (controller) {
-                  return AppCustomDropDown<LookupResponseModel>(
-                    items: controller.subCategories?.data ?? [],
-                    value: controller.selectedSubCategory,
-                    onChanged: (LookupResponseModel? value) {
-                      controller.onSelectSubCategory(value);
-                    },
-                    itemLabel: (item) => item.name ?? "",
-                  );
-                },
-              ),
-              const Gap(12),
-              AppText(
                 text: LocalKeys.kCity.tr,
                 style: AppTextStyles.englishSemiBold12,
               ),
