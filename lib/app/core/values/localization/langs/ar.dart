@@ -1,3 +1,22 @@
 import '../local_keys.dart';
 
-Map<String, String> ar = {LocalKeys.kFindYour: "احصل علي وظيفتك"};
+Map<String, String> ar = {LocalKeys.kFindYour: "احصل علي وظيفتك",
+  LocalKeys.kTermsAndConditions: "الشروط والأحكام",
+  LocalKeys.kTermsOfUse: "شروط الاستخدام",
+  LocalKeys.kPrivacyPolicy: "سياسة الخصوصية",
+  LocalKeys.kIAgreeTo: "أوافق على",
+  LocalKeys.kAnd: "و",
+  LocalKeys.kMustAcceptTerms: "يجب الموافقة على شروط الاستخدام وسياسة الخصوصية لإنشاء الحساب.",
+  LocalKeys.kCustomerSupport: "المساعدة والدعم",
+  LocalKeys.kContactUsOnWhatsapp: "تواصل معنا عبر واتساب",
+  LocalKeys.kSupportDescription: "للاستفسارات أو الإبلاغ عن إعلان مخالف أو طلب مساعدة بخصوص حسابك وبياناتك.",
+  LocalKeys.kSupportComingSoon: "رقم الدعم سيتوفر قريباً",
+  LocalKeys.kOpenWhatsappChat: "فتح المحادثة على واتساب",
+  LocalKeys.kCouldNotOpenWhatsapp: "تعذر فتح واتساب",
+  LocalKeys.kMorningReminderTitle: "صباح الخير ☀️",
+  LocalKeys.kMorningReminderBody: "ابدأ يومك بفرص عمل جديدة. افتح التطبيق وابحث عن وظيفتك.",
+  LocalKeys.kAfternoonReminderTitle: "وظيفتك القادمة قد تكون في انتظارك 💼",
+  LocalKeys.kAfternoonReminderBody: "خذ استراحة قصيرة وتصفح أحدث الوظائف المناسبة لك.",
+  LocalKeys.kEveningReminderTitle: "قبل أن ينتهي يومك 🌙",
+  LocalKeys.kEveningReminderBody: "لا تفوّت فرص اليوم. تصفح وقدّم خلال دقائق.",
+};

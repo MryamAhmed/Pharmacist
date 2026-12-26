@@ -13,6 +13,7 @@ import '../../../../core/widgets/App_button.dart';
 import '../../../../core/widgets/app_text.dart';
 import '../../../../core/widgets/app_textfield.dart';
 import '../controllers/register_controller.dart';
+import 'widgets/terms_agreement_widget.dart';
 
 class RegisterView extends GetView<RegisterController> {
   const RegisterView({Key? key}) : super(key: key);
@@ -131,7 +132,20 @@ class RegisterView extends GetView<RegisterController> {
                   ),
                 ],
               ),
-              Gap(57.h),
+              const Gap(12),
+              GetBuilder<RegisterController>(
+                id: GetBuilderIDs.registerTerms,
+                builder: (controller) {
+                  return TermsAgreementWidget(
+                    value: controller.acceptedTerms,
+                    showError: controller.showTermsError,
+                    onChanged: controller.onChangeAcceptedTerms,
+                    onTapTerms: controller.navigateToTerms,
+                    onTapPrivacy: controller.navigateToPrivacyPolicy,
+                  );
+                },
+              ),
+              Gap(45.h),
               GetBuilder<RegisterController>(
                 id: GetBuilderIDs.registerButton,
                 builder: (controller) {

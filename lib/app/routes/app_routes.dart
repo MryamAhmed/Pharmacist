@@ -28,6 +28,9 @@ abstract class Routes {
   static const EDIT_WORK_EXPERIENCE_DATA = _Paths.EDIT_WORK_EXPERIENCE_DATA;
   static const ONBOARDING = _Paths.ONBOARDING;
   static const PREVIEW_IMAGE = _Paths.PREVIEW_IMAGE;
+  static const TERMS = _Paths.TERMS;
+  static const PRIVACY_POLICY = _Paths.PRIVACY_POLICY;
+  static const SUPPORT = _Paths.SUPPORT;
 }
 
 abstract class _Paths {
@@ -57,4 +60,7 @@ abstract class _Paths {
   static const EDIT_WORK_EXPERIENCE_DATA = '/edit-work-experience-data';
   static const ONBOARDING = '/onboarding';
   static const PREVIEW_IMAGE = '/preview-image';
+  static const TERMS = '/terms';
+  static const PRIVACY_POLICY = '/privacy-policy';
+  static const SUPPORT = '/support';
 }

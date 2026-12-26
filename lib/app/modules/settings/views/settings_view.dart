@@ -16,7 +16,7 @@ class SettingsView extends GetView<SettingsController> {
     return AppScaffold(
       appBarTitle: LocalKeys.kSetting.tr,
       showAppBar: true,
-      body: Center(
+      body: SingleChildScrollView(
         child: Column(
           children: [
             GetBuilder<SettingsController>(
@@ -26,7 +26,7 @@ class SettingsView extends GetView<SettingsController> {
                   alignment: AlignmentDirectional.centerEnd,
                   children: [
                     SettingItem(
-                      text: LocalKeys.kNotifications,
+                      text: LocalKeys.kNotifications.tr,
                       icon: Assets.images.icons.notificationsIcon.path,
                       onTap: () {},
                     ),
@@ -49,13 +49,31 @@ class SettingsView extends GetView<SettingsController> {
             ),
             const Gap(12),
             SettingItem(
-              text: LocalKeys.kPassword,
+              text: LocalKeys.kPassword.tr,
               icon: Assets.images.icons.changePassword.path,
               onTap: controller.navigateToChangePassword,
             ),
             const Gap(12),
             SettingItem(
-              text: LocalKeys.kLogout,
+              text: LocalKeys.kTermsAndConditions.tr,
+              iconData: Icons.description_outlined,
+              onTap: controller.navigateToTerms,
+            ),
+            const Gap(12),
+            SettingItem(
+              text: LocalKeys.kPrivacyPolicy.tr,
+              iconData: Icons.privacy_tip_outlined,
+              onTap: controller.navigateToPrivacyPolicy,
+            ),
+            const Gap(12),
+            SettingItem(
+              text: LocalKeys.kCustomerSupport.tr,
+              iconData: Icons.support_agent_outlined,
+              onTap: controller.navigateToSupport,
+            ),
+            const Gap(12),
+            SettingItem(
+              text: LocalKeys.kLogout.tr,
               icon: Assets.images.icons.logout.path,
               onTap: controller.onTapLogout,
             ),
