@@ -16,8 +16,13 @@ class RegisterController extends GetxController {
   final FocusNode emailFocusNode = FocusNode();
   final FocusNode passwordFocusNode = FocusNode();
   bool rememberMe = false;
+  bool acceptedTerms = false;
+  bool showTermsError = false;
   bool isLoading = false;
-  final AuthService authService = Get.find<AuthService>();
+  final AuthService authService;
+
+  RegisterController({AuthService? authServiceTest})
+    : authService = authServiceTest ?? Get.find<AuthService>();
 
   @override
   void onInit() {
@@ -39,9 +44,19 @@ class RegisterController extends GetxController {
     update([GetBuilderIDs.registerCheckBox]);
   }
 
+  void onChangeAcceptedTerms(bool? value) {
+    acceptedTerms = value ?? false;
+    if (acceptedTerms) showTermsError = false;
+    update([GetBuilderIDs.registerTerms]);
+  }
+
   void submit() {
     if (isLoading) return;
-    if (formKey.currentState!.validate()) {
+    // Validate the fields first so their errors show with the terms error.
+    final bool isFormValid = formKey.currentState!.validate();
+    showTermsError = !acceptedTerms;
+    update([GetBuilderIDs.registerTerms]);
+    if (isFormValid && acceptedTerms) {
       isLoading = true;
       update([GetBuilderIDs.registerButton]);
       authService
@@ -58,6 +73,10 @@ class RegisterController extends GetxController {
           });
     }
   }
+
+  void navigateToTerms() => Get.toNamed(Routes.TERMS);
+
+  void navigateToPrivacyPolicy() => Get.toNamed(Routes.PRIVACY_POLICY);
 
   void navigateToSignIn() => Get.offNamedUntil(Routes.LOGIN, (route) => false);
 }

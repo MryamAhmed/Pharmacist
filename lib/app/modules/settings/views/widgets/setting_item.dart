@@ -12,12 +12,16 @@ class SettingItem extends StatelessWidget {
   const SettingItem({
     super.key,
     required this.text,
-    required this.icon,
+    this.icon,
+    this.iconData,
     required this.onTap,
     this.trailing,
-  });
+  }) : assert(icon != null || iconData != null);
   final String text;
-  final String icon;
+
+  /// SVG asset path. Use [iconData] instead when there is no asset.
+  final String? icon;
+  final IconData? iconData;
   final VoidCallback onTap;
   final Widget? trailing;
   @override
@@ -32,7 +36,10 @@ class SettingItem extends StatelessWidget {
         ),
         child: Row(
           children: [
-            SvgPicture.asset(icon, height: 24.spMin, width: 24.spMin),
+            if (icon != null)
+              SvgPicture.asset(icon!, height: 24.spMin, width: 24.spMin)
+            else
+              Icon(iconData, size: 24.spMin, color: AppColors.blackText),
             const Gap(8),
             AppText(text: text, style: AppTextStyles.englishRegular12),
             const Spacer(),

@@ -5,6 +5,7 @@ class GetBuilderIDs {
 
   static const String loginCheckBox = "loginCheckBox";
   static const String registerCheckBox = "registerCheckBox";
+  static const String registerTerms = "registerTerms";
   static const String completeUserDateHorizontalStepper =
       "completeUserDateHorizontalStepper";
 

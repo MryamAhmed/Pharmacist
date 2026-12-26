@@ -187,4 +187,23 @@ class LocalKeys {
   static const String kOpportunity = "opportunity";
   static const String kPerHour = "kPerHour";
   static const String kGetStarted = "getStarted";
+
+  static const String kTermsAndConditions = "termsAndConditions";
+  static const String kTermsOfUse = "termsOfUse";
+  static const String kPrivacyPolicy = "privacyPolicy";
+  static const String kIAgreeTo = "iAgreeTo";
+  static const String kAnd = "and";
+  static const String kMustAcceptTerms = "mustAcceptTerms";
+  static const String kCustomerSupport = "customerSupport";
+  static const String kContactUsOnWhatsapp = "contactUsOnWhatsapp";
+  static const String kSupportDescription = "supportDescription";
+  static const String kSupportComingSoon = "supportComingSoon";
+  static const String kOpenWhatsappChat = "openWhatsappChat";
+  static const String kCouldNotOpenWhatsapp = "couldNotOpenWhatsapp";
+  static const String kMorningReminderTitle = "morningReminderTitle";
+  static const String kMorningReminderBody = "morningReminderBody";
+  static const String kAfternoonReminderTitle = "afternoonReminderTitle";
+  static const String kAfternoonReminderBody = "afternoonReminderBody";
+  static const String kEveningReminderTitle = "eveningReminderTitle";
+  static const String kEveningReminderBody = "eveningReminderBody";
 }

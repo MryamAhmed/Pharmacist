@@ -36,6 +36,7 @@ import '../modules/home_modules/saved_jobs/bindings/saved_jobs_binding.dart';
 import '../modules/home_modules/saved_jobs/views/saved_jobs_view.dart';
 import '../modules/job_details/bindings/job_details_binding.dart';
 import '../modules/job_details/views/job_details_view.dart';
+import '../modules/legal/views/legal_view.dart';
 import '../modules/notifications/bindings/notifications_binding.dart';
 import '../modules/notifications/views/notifications_view.dart';
 import '../modules/onboarding/bindings/onboarding_binding.dart';
@@ -46,6 +47,7 @@ import '../modules/settings/bindings/settings_binding.dart';
 import '../modules/settings/views/settings_view.dart';
 import '../modules/splash/bindings/splash_binding.dart';
 import '../modules/splash/views/splash_view.dart';
+import '../modules/support/views/support_view.dart';
 
 part 'app_routes.dart';
 
@@ -186,5 +188,11 @@ class AppPages {
       page: () => const PreviewImageView(),
       binding: PreviewImageBinding(),
     ),
+    GetPage(name: _Paths.TERMS, page: () => const LegalView.terms()),
+    GetPage(
+      name: _Paths.PRIVACY_POLICY,
+      page: () => const LegalView.privacyPolicy(),
+    ),
+    GetPage(name: _Paths.SUPPORT, page: () => const SupportView()),
   ];
 }
