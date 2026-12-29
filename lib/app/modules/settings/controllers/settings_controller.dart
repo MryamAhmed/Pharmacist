@@ -1,4 +1,6 @@
 import 'package:get/get.dart';
+import 'package:job_finder/app/core/utliz/custom_snackbar.dart';
+import 'package:job_finder/app/core/values/localization/local_keys.dart';
 import 'package:job_finder/app/core/values/localization/get_builder_ids.dart';
 import 'package:job_finder/app/data/services/auth_service.dart';
 import 'package:job_finder/app/data/services/reminder_notification_service.dart';
@@ -22,7 +24,8 @@ class SettingsController extends GetxController {
   }
 
   Future<void> loadNotificationsSetting() async {
-    showNotifications = await reminderService.isEnabled();
+    showNotifications =
+        await reminderService.isEnabled() && await reminderService.isAllowed();
     update([GetBuilderIDs.switchNotifications]);
   }
 
@@ -36,10 +39,15 @@ class SettingsController extends GetxController {
     super.onClose();
   }
 
-  void switchNotifications(bool value) {
+  Future<void> switchNotifications(bool value) async {
     showNotifications = value;
     update([GetBuilderIDs.switchNotifications]);
-    reminderService.setEnabled(value);
+    await reminderService.setEnabled(value);
+    if (value && !await reminderService.isAllowed()) {
+      showNotifications = false;
+      update([GetBuilderIDs.switchNotifications]);
+      showCustomSnackBar(title: LocalKeys.kNotificationsBlocked.tr);
+    }
   }
 
   void navigateToTerms() {

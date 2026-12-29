@@ -75,7 +75,7 @@ class ConfirmOtpView extends GetView<ConfirmOtpController> {
                   textStyle: AppTextStyles.englishBold16,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12.r),
-                    color: AppColors.primaryColor.withOpacity(0.1),
+                    color: AppColors.primaryColor.withValues(alpha: 0.1),
                   ),
                 ),
 

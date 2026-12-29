@@ -45,15 +45,22 @@ class JobHeaderWidget extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      AppText(
-                        text: job.pharmacy?.pharmacyName ?? "",
-                        style: AppTextStyles.englishRegular16,
+                      Flexible(
+                        child: AppText(
+                          text: job.pharmacy?.pharmacyName ?? "",
+                          style: AppTextStyles.englishRegular16,
+                        ),
                       ),
-                      const Gap(16),
-                      AppText(
-                        text: "•  ${job.pharmacy?.cityName ?? ""}",
-                        style: AppTextStyles.englishRegular16,
-                      ),
+                      if (job.pharmacy?.cityName?.trim().isNotEmpty ??
+                          false) ...[
+                        const Gap(16),
+                        Flexible(
+                          child: AppText(
+                            text: "•  ${job.pharmacy!.cityName}",
+                            style: AppTextStyles.englishRegular16,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ],

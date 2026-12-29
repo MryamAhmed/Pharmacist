@@ -53,6 +53,7 @@ class ReminderNotificationService extends GetxService {
 
   static const String enabledKey = 'remindersEnabled';
   static const String _askedExactKey = 'remindersAskedExactAlarm';
+  static const String signedOutKey = 'remindersSignedOut';
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -83,6 +84,39 @@ class ReminderNotificationService extends GetxService {
     await sync();
   }
 
+  /// Stops the reminders until [resume], keeping the user's own setting.
+  Future<void> pause() => _setSignedOut(true);
+
+  /// Brings the reminders back after a login.
+  Future<void> resume() => _setSignedOut(false);
+
+  Future<void> _setSignedOut(bool value) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(signedOutKey, value);
+      await sync();
+    } catch (e) {
+      log('Reminder notifications: $e');
+    }
+  }
+
+  /// False only when the system says this app may not show notifications.
+  Future<bool> isAllowed() async {
+    try {
+      final android = await _android?.areNotificationsEnabled();
+      if (android != null) return android;
+      final ios = await _plugin
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >()
+          ?.checkPermissions();
+      return ios?.isEnabled ?? true;
+    } catch (e) {
+      log('Reminder notifications: $e');
+      return true;
+    }
+  }
+
   /// Schedules or cancels the reminders to match the saved setting.
   ///
   /// Asks for the notification permission, then once for Android's "Alarms &
@@ -91,7 +125,8 @@ class ReminderNotificationService extends GetxService {
   Future<void> sync() async {
     try {
       await _initialize();
-      if (!await isEnabled()) {
+      final prefs = await SharedPreferences.getInstance();
+      if (!await isEnabled() || (prefs.getBool(signedOutKey) ?? false)) {
         for (final reminder in reminders) {
           await _plugin.cancel(id: reminder.id);
         }

@@ -1,6 +1,5 @@
 import 'dart:developer';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -66,9 +65,21 @@ class SecureStorageService extends GetxService {
     );
   }
 
+  /// The token of a session that must end when the app is closed.
+  String? _sessionToken;
+
+  /// With [persist] false ("Remember me" unchecked) the token is only kept in
+  /// memory, so the next app start asks to sign in again.
   Future<void> setJWTAccessTokenToSecureStorage({
     required String? jwtAccessToken,
+    bool persist = true,
   }) async {
+    if (!persist) {
+      await deleteJWTAccessTokenFromSecureStorage();
+      _sessionToken = jwtAccessToken;
+      return;
+    }
+    _sessionToken = null;
     await _storage.write(
       key: SecureStorageConstant.kJWTAccessToken,
       value: jwtAccessToken,
@@ -76,16 +87,12 @@ class SecureStorageService extends GetxService {
   }
 
   Future<String?> getJWTAccessTokenFromSecureStorage() async {
-    final String? jwtAccessToken = await _storage.read(
-      key: SecureStorageConstant.kJWTAccessToken,
-    );
-    if (kDebugMode) {
-      log('>>>>>>>>>>>>>>JWT Access Token: $jwtAccessToken');
-    }
-    return jwtAccessToken;
+    if (_sessionToken != null) return _sessionToken;
+    return _storage.read(key: SecureStorageConstant.kJWTAccessToken);
   }
 
   Future deleteJWTAccessTokenFromSecureStorage() async {
+    _sessionToken = null;
     return await _storage.delete(key: SecureStorageConstant.kJWTAccessToken);
   }
 }

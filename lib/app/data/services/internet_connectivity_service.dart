@@ -14,6 +14,7 @@ class InternetConnectivityService extends GetxService {
   final _connectivity = Connectivity();
   final RxBool isConnected = true.obs;
   bool _isDialogShowing = false;
+  BuildContext? _dialogContext;
 
   @override
   void onInit() {
@@ -47,8 +48,7 @@ class InternetConnectivityService extends GetxService {
     if (!isConnected.value && !_isDialogShowing) {
       showNoInternetDialog();
     } else if (isConnected.value && _isDialogShowing) {
-      Get.back();
-      _isDialogShowing = false;
+      _closeNoInternetDialog();
     }
   }
 
@@ -57,23 +57,77 @@ class InternetConnectivityService extends GetxService {
     return isConnected.value;
   }
 
+  /// Removes the offline dialog only, never the screen or dialog around it.
+  void _closeNoInternetDialog() {
+    final context = _dialogContext;
+    if (context != null && context.mounted) {
+      final route = ModalRoute.of(context);
+      if (route != null) Navigator.of(context).removeRoute(route);
+    }
+    _onDialogGone(context);
+  }
+
+  /// A removed route never completes `Get.dialog`, so the flag is reset here
+  /// and from the dialog's dispose.
+  void _onDialogGone(BuildContext? context) {
+    if (!identical(context, _dialogContext)) return;
+    _isDialogShowing = false;
+    _dialogContext = null;
+  }
+
   void showNoInternetDialog() {
+    if (_isDialogShowing) return;
     _isDialogShowing = true;
 
     Get.dialog(
-      TitleMessageDialog(
-        buttonTextStyle: AppTextStyles.englishLight16.copyWith(
-          color: AppColors.whiteText,
-        ),
-        message: LocalKeys.kNoInternetConnection.tr,
-        buttonText: LocalKeys.kTryAgain.tr,
-        onButtonClick: () {
-          Get.back();
-        },
+      _NoInternetDialog(
+        onShown: (context) => _dialogContext = context,
+        onGone: _onDialogGone,
+        onRetry: _closeNoInternetDialog,
       ),
       barrierDismissible: false,
       useSafeArea: true,
       barrierColor: const Color.fromARGB(150, 0, 0, 0),
+    );
+  }
+}
+
+class _NoInternetDialog extends StatefulWidget {
+  final ValueChanged<BuildContext> onShown;
+  final ValueChanged<BuildContext> onGone;
+  final VoidCallback onRetry;
+  const _NoInternetDialog({
+    required this.onShown,
+    required this.onGone,
+    required this.onRetry,
+  });
+
+  @override
+  State<_NoInternetDialog> createState() => _NoInternetDialogState();
+}
+
+class _NoInternetDialogState extends State<_NoInternetDialog> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onShown(context);
+  }
+
+  @override
+  void dispose() {
+    widget.onGone(context);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TitleMessageDialog(
+      buttonTextStyle: AppTextStyles.englishLight16.copyWith(
+        color: AppColors.whiteText,
+      ),
+      message: LocalKeys.kNoInternetConnection.tr,
+      buttonText: LocalKeys.kTryAgain.tr,
+      onButtonClick: widget.onRetry,
     );
   }
 }

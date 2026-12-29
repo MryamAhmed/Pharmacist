@@ -46,6 +46,10 @@ class PharmacyDetailsModel {
     type = json['type'];
     website = json['website'];
     specialization = json['specialization'];
+    // The backend key is not confirmed (see L-2 in docs/qa_report.md), so both
+    // spellings are read.
+    final images = json['gallery'] ?? json['gallrey'];
+    if (images is List) gallrey = images.whereType<String>().toList();
     if (json['ratings'] != null) {
       ratings = <RatingModel>[];
       json['ratings'].forEach((v) {

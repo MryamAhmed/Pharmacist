@@ -12,8 +12,11 @@ import 'package:job_finder/app/data/providers/education_provider.dart';
 
 import '../../../../core/utliz/pick_date_util.dart';
 import '../../../../core/values/localization/get_builder_ids.dart';
+import '../../shared/lookup_cache.dart';
+import '../../shared/profile_editor.dart';
 
-class EditEducationDataController extends GetxController {
+class EditEducationDataController extends GetxController
+    with ProfileEditorMixin {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   TextEditingController graduationYearController = TextEditingController();
   FocusNode graduationYearFocusNode = FocusNode();
@@ -26,6 +29,7 @@ class EditEducationDataController extends GetxController {
   bool isLoadingGraduationLevels = false;
   bool isLoadingUniversities = false;
   bool isLoadingFaculties = false;
+  bool facultiesFailed = false;
 
   LookupResponseModel? selectedUniversity;
   LookupResponseModel? selectedFaculty;
@@ -35,21 +39,35 @@ class EditEducationDataController extends GetxController {
   LookupResponseModelList? faculties;
   LookupResponseModelList? lastDegrees;
   LookupResponseModelList? graduationLevels;
-  bool isSaveLoading = false;
-  bool isInitializing = true;
 
+  int _facultyRequest = 0;
+
+  /// The university saved in the profile; its saved faculty is restored.
+  int? _savedUniversityId;
+
+  @override
   final AuthService authService = Get.find<AuthService>();
 
-  // Lookup lists rarely change: keep them in memory between visits.
-  static LookupResponseModelList? _universitiesCache;
-  static LookupResponseModelList? _degreesCache;
-  static LookupResponseModelList? _graduationLevelsCache;
+  @override
+  String get saveButtonId => GetBuilderIDs.educationSaveButton;
+
+  @override
+  bool get isLoadingOptions => isLoadingFaculties;
+
+  @override
+  Object? get formValues => [
+    selectedUniversity?.id,
+    selectedFaculty?.id,
+    selectedLastDegree?.id,
+    selectedGraduationLevel?.id,
+    specializationController.text,
+    selectedYear?.year,
+  ];
 
   @override
   void onInit() {
     super.onInit();
-    _fillFromProfile();
-    _initLookups();
+    initEditor();
   }
 
   EducationResponseModel? get _education =>
@@ -67,59 +85,51 @@ class EditEducationDataController extends GetxController {
     }
   }
 
-  /// The profile only holds names for the dropdowns, so once the options are
-  /// loaded the saved ones are matched by name.
-  Future<void> _initLookups() async {
-    try {
-      await _loadAndSelectLookups();
-    } catch (e) {
-      log(e.toString());
-    } finally {
-      isInitializing = false;
-      update([GetBuilderIDs.editScreenInit]);
+  /// Match by id (the API returns them); fall back to the name for older
+  /// payloads.
+  LookupResponseModel? _find(
+    LookupResponseModelList? list,
+    int? id,
+    String? name,
+  ) {
+    final items = list?.data;
+    if (items == null) return null;
+    if (id != null) {
+      final byId = items.firstWhereOrNull((e) => e.id == id);
+      if (byId != null) return byId;
     }
+    if (name == null) return null;
+    final wanted = name.trim().toLowerCase();
+    return items.firstWhereOrNull(
+      (e) => (e.name ?? "").trim().toLowerCase() == wanted,
+    );
   }
 
-  Future<void> _loadAndSelectLookups() async {
-    await Future.wait([
+  /// The profile only holds names for the dropdowns, so once the options are
+  /// loaded the saved ones are matched by name.
+  @override
+  Future<bool> loadForm() async {
+    _fillFromProfile();
+    final loaded = await Future.wait([
       getUniversities(),
       getDegrees(),
       getGraduationLevels(),
     ]);
+    if (loaded.contains(false)) return false;
     final education = _education;
-    if (education == null) return;
+    if (education == null) return true;
 
-    // Match by id (the API returns them); fall back to the name for older
-    // payloads.
-    LookupResponseModel? find(
-      LookupResponseModelList? list,
-      int? id,
-      String? name,
-    ) {
-      final items = list?.data;
-      if (items == null) return null;
-      if (id != null) {
-        final byId = items.firstWhereOrNull((e) => e.id == id);
-        if (byId != null) return byId;
-      }
-      if (name == null) return null;
-      final wanted = name.trim().toLowerCase();
-      return items.firstWhereOrNull(
-        (e) => (e.name ?? "").trim().toLowerCase() == wanted,
-      );
-    }
-
-    selectedUniversity = find(
+    selectedUniversity = _find(
       universities,
       education.universityId,
       education.university,
     );
-    selectedLastDegree = find(
+    selectedLastDegree = _find(
       lastDegrees,
       education.degreeId,
       education.degree,
     );
-    selectedGraduationLevel = find(
+    selectedGraduationLevel = _find(
       graduationLevels,
       education.graduationLevelId,
       education.graduationLevel,
@@ -132,32 +142,24 @@ class EditEducationDataController extends GetxController {
 
     // Faculties depend on the university.
     final universityId = selectedUniversity?.id;
-    if (universityId != null) {
-      await getFaculties(universityId);
-      selectedFaculty = find(
-        faculties,
-        education.facultyId,
-        education.faculty,
-      );
-      update([GetBuilderIDs.facultySelectButton]);
-    }
+    _savedUniversityId = universityId;
+    if (universityId != null) await getFaculties(universityId);
+    return true;
   }
 
-  Future<void> getUniversities() async {
-    if (_universitiesCache != null) {
-      universities = _universitiesCache;
-      return;
-    }
+  Future<bool> getUniversities() async {
     isLoadingUniversities = true;
     update([GetBuilderIDs.universitySelectButton]);
     try {
-      final result = await eductionProvider.getUniversities();
-      if (result.data != null) {
-        universities = result.data!;
-        _universitiesCache = universities;
-      }
+      universities = await LookupCache.load(
+        'universities',
+        authService,
+        eductionProvider.getUniversities,
+      );
+      return true;
     } catch (e) {
       log(e.toString());
+      return false;
     } finally {
       isLoadingUniversities = false;
       update([GetBuilderIDs.universitySelectButton]);
@@ -165,58 +167,77 @@ class EditEducationDataController extends GetxController {
   }
 
   Future<void> getFaculties(int universityId) async {
+    final request = ++_facultyRequest;
+    // The previous university's faculties must not stay selectable.
+    faculties = null;
     selectedFaculty = null;
+    facultiesFailed = false;
     isLoadingFaculties = true;
-    update([GetBuilderIDs.facultySelectButton]);
+    update([GetBuilderIDs.facultySelectButton, saveButtonId]);
     try {
       final result = await eductionProvider.getFaculties(universityId);
-      if (result.data != null) {
+      // A later selection has replaced this one.
+      if (request != _facultyRequest) return;
+      if (result.data == null) {
+        facultiesFailed = true;
+      } else {
         faculties = result.data!;
+        if (universityId == _savedUniversityId) {
+          selectedFaculty = _find(
+            faculties,
+            _education?.facultyId,
+            _education?.faculty,
+          );
+        }
       }
     } catch (e) {
       log(e.toString());
+      if (request == _facultyRequest) facultiesFailed = true;
     } finally {
-      isLoadingFaculties = false;
-      update([GetBuilderIDs.facultySelectButton]);
+      if (request == _facultyRequest && !isClosed) {
+        isLoadingFaculties = false;
+        update([GetBuilderIDs.facultySelectButton, saveButtonId]);
+      }
     }
   }
 
-  Future<void> getDegrees() async {
-    if (_degreesCache != null) {
-      lastDegrees = _degreesCache;
-      return;
-    }
+  void retryFaculties() {
+    final id = selectedUniversity?.id;
+    if (id != null) getFaculties(id);
+  }
+
+  Future<bool> getDegrees() async {
     isLoadingDegrees = true;
     update([GetBuilderIDs.lastDegreeSelectButton]);
     try {
-      final result = await eductionProvider.getDegrees();
-      if (result.data != null) {
-        lastDegrees = result.data!;
-        _degreesCache = lastDegrees;
-      }
+      lastDegrees = await LookupCache.load(
+        'degrees',
+        authService,
+        eductionProvider.getDegrees,
+      );
+      return true;
     } catch (e) {
       log(e.toString());
+      return false;
     } finally {
       isLoadingDegrees = false;
       update([GetBuilderIDs.lastDegreeSelectButton]);
     }
   }
 
-  Future<void> getGraduationLevels() async {
-    if (_graduationLevelsCache != null) {
-      graduationLevels = _graduationLevelsCache;
-      return;
-    }
+  Future<bool> getGraduationLevels() async {
     isLoadingGraduationLevels = true;
     update([GetBuilderIDs.graduationLevelSelectButton]);
     try {
-      final result = await eductionProvider.getGraduationLevels();
-      if (result.data != null) {
-        graduationLevels = result.data!;
-        _graduationLevelsCache = graduationLevels;
-      }
+      graduationLevels = await LookupCache.load(
+        'graduationLevels',
+        authService,
+        eductionProvider.getGraduationLevels,
+      );
+      return true;
     } catch (e) {
       log(e.toString());
+      return false;
     } finally {
       isLoadingGraduationLevels = false;
       update([GetBuilderIDs.graduationLevelSelectButton]);
@@ -224,9 +245,10 @@ class EditEducationDataController extends GetxController {
   }
 
   void onSelectUniversity(LookupResponseModel? value) {
+    final unchanged = value?.id == selectedUniversity?.id && faculties != null;
     selectedUniversity = value;
     update([GetBuilderIDs.universitySelectButton]);
-    if (selectedUniversity?.id != null) getFaculties(selectedUniversity!.id!);
+    if (!unchanged && value?.id != null) getFaculties(value!.id!);
   }
 
   void onSelectFaculty(LookupResponseModel? value) {
@@ -269,33 +291,23 @@ class EditEducationDataController extends GetxController {
     return true;
   }
 
-  void onTapSave() async {
-    if (isSaveLoading) return;
-    if (formKey.currentState!.validate() && checkRequiredFieldsIfFilled()) {
-      try {
-        isSaveLoading = true;
-        update([GetBuilderIDs.educationSaveButton]);
-        final result = await eductionProvider.updateEducationDetails(
-          educationModel: EducationRequestModel(
-            university: selectedUniversity?.id,
-            faculty: selectedFaculty?.id,
-            degree: selectedLastDegree?.id,
-            specification: specializationController.text,
-            graduationYear: selectedYear?.year,
-            graduationLevel: selectedGraduationLevel?.id,
-          ),
-        );
-        if (result.success) {
-          Get.back(result: true);
-        }
-        showCustomSnackBar(title: result.message, isError: !result.success);
-      } catch (e) {
-        log(e.toString());
-        showCustomSnackBar(title: LocalKeys.kSomethingWentWrong);
-      } finally {
-        isSaveLoading = false;
-        update([GetBuilderIDs.educationSaveButton]);
-      }
+  Future<void> onTapSave() async {
+    // The form does not exist while loading.
+    if (!canSave) return;
+    if (!formKey.currentState!.validate() || !checkRequiredFieldsIfFilled()) {
+      return;
     }
+    await runSave(
+      () => eductionProvider.updateEducationDetails(
+        educationModel: EducationRequestModel(
+          university: selectedUniversity?.id,
+          faculty: selectedFaculty?.id,
+          degree: selectedLastDegree?.id,
+          specification: specializationController.text,
+          graduationYear: selectedYear?.year,
+          graduationLevel: selectedGraduationLevel?.id,
+        ),
+      ),
+    );
   }
 }

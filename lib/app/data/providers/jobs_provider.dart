@@ -22,8 +22,7 @@ class JobsProvider extends AppProvider {
       throw ApiException(LocalKeys.kSomethingWentWrong.tr);
     }
     if (!result.isOk) {
-      final message = result.body["message"];
-      throw ApiException(message);
+      throw ApiException.fromBody(result.body);
     }
     return ApiResponse.fromJson(
       result.body,
@@ -41,8 +40,7 @@ class JobsProvider extends AppProvider {
       throw ApiException(LocalKeys.kSomethingWentWrong.tr);
     }
     if (!result.isOk) {
-      final message = result.body["message"];
-      throw ApiException(message);
+      throw ApiException.fromBody(result.body);
     }
     return ApiResponse.fromJson(
       result.body,
@@ -62,8 +60,7 @@ class JobsProvider extends AppProvider {
       throw ApiException(LocalKeys.kSomethingWentWrong.tr);
     }
     if (!result.isOk) {
-      final message = result.body["message"];
-      throw ApiException(message);
+      throw ApiException.fromBody(result.body);
     }
 
     return ApiResponse.fromJson(result.body, (data) => null);
@@ -81,8 +78,7 @@ class JobsProvider extends AppProvider {
       throw ApiException(LocalKeys.kSomethingWentWrong.tr);
     }
     if (!result.isOk) {
-      final message = result.body["message"];
-      throw ApiException(message);
+      throw ApiException.fromBody(result.body);
     }
 
     return ApiResponse.fromJson(result.body, (data) => null);

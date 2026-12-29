@@ -16,6 +16,10 @@ class SavedJobsController extends GetxController {
   final JobsProvider jobsProvider = Get.find<JobsProvider>();
   PharmacyJobsList? jobsList;
   bool isLoadingJobs = false;
+
+  /// True when the last request failed, so a failure never looks like
+  /// "no savings".
+  bool loadFailed = false;
   @override
   void onInit() {
     super.onInit();
@@ -31,11 +35,15 @@ class SavedJobsController extends GetxController {
         update([GetBuilderIDs.savedJobs]);
       }
       final result = await jobsProvider.getSavedJobs();
-      if (result.data != null) {
+      loadFailed = result.data == null && !result.success;
+      if (!loadFailed) {
         jobsList = result.data;
+        // A job being unsaved right now is already gone from the screen.
+        jobsList?.data?.removeWhere((j) => SavedJobsSync.pending[j.id] == false);
       }
     } catch (e) {
       log(e.toString());
+      loadFailed = true;
     } finally {
       isLoadingJobs = false;
       update([GetBuilderIDs.savedJobs]);
@@ -48,9 +56,11 @@ class SavedJobsController extends GetxController {
     final id = job.id;
     final list = jobsList?.data;
     if (id == null || list == null) return;
+    if (SavedJobsSync.pending.containsKey(id)) return;
     final index = list.indexOf(job);
     if (index < 0) return;
 
+    SavedJobsSync.pending[id] = false;
     list.removeAt(index);
     update([GetBuilderIDs.savedJobs]);
     try {
@@ -68,9 +78,14 @@ class SavedJobsController extends GetxController {
         title: e is ApiException ? e.message : LocalKeys.kSomethingWentWrong.tr,
         isError: true,
       );
+    } finally {
+      SavedJobsSync.pending.remove(id);
     }
-    // Failed: restore the card where it was.
-    list.insert(index.clamp(0, list.length), job);
+    // Failed: restore the card where it was (the list may have been reloaded).
+    final current = jobsList?.data;
+    if (current != null && !current.any((j) => j.id == id)) {
+      current.insert(index.clamp(0, current.length), job);
+    }
     update([GetBuilderIDs.savedJobs]);
   }
 

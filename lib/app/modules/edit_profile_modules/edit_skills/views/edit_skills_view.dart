@@ -12,13 +12,19 @@ import '../../../../core/values/localization/local_keys.dart';
 import '../../../../core/widgets/App_button.dart';
 import '../../../../core/widgets/app_scaffold.dart';
 import '../../../../core/widgets/app_text.dart';
+import '../../../../core/widgets/app_error_widget.dart';
+import '../../shared/profile_editor.dart';
+import '../../../../core/widgets/app_loading_widget.dart';
 import '../controllers/edit_skills_controller.dart';
 
 class EditSkillsView extends GetView<EditSkillsController> {
   const EditSkillsView({Key? key}) : super(key: key);
   @override
   Widget build(BuildContext context) {
-    return AppScaffold(
+    return LeaveGuard(
+      onLeave: controller.requestLeave,
+      child: AppScaffold(
+      onBack: controller.requestLeave,
       showAppBar: true,
       appBarTitle: LocalKeys.kSkills.tr,
       bottomNavigationBar: GetBuilder<EditSkillsController>(
@@ -27,12 +33,19 @@ class EditSkillsView extends GetView<EditSkillsController> {
           return AppButton(
             text: LocalKeys.kSave.tr,
             onPressed: controller.onTapSave,
-            isLoading: controller.isLoadingSaveSkills,
+            isLoading: controller.isSaving,
+            isDisabled: controller.isInitializing || controller.loadFailed,
             backgroundColor: AppColors.primaryColor,
           );
         },
       ),
-      body: SingleChildScrollView(
+      body: GetBuilder<EditSkillsController>(
+        id: GetBuilderIDs.editScreenInit,
+        builder: (_) => controller.isInitializing
+            ? const AppLoadingWidget()
+            : controller.loadFailed
+            ? AppErrorWidget(onRetry: controller.initEditor)
+            : SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -87,6 +100,8 @@ class EditSkillsView extends GetView<EditSkillsController> {
             ),
           ],
         ),
+      ),
+      ),
       ),
     );
   }

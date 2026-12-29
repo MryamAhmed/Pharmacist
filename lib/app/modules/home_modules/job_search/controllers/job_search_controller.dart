@@ -19,6 +19,12 @@ class JobSearchController extends GetxController with SaveJobMixin {
   PharmacyJobsList? jobsList;
   bool isLoadingJobs = false;
 
+  /// True when the last request failed; see [getJobs].
+  bool loadFailed = false;
+
+  /// Id of the newest request; older responses are ignored.
+  int _requestId = 0;
+
   /// Filter currently applied (empty = all jobs). Shown as removable chips.
   JobFilterState filter = JobFilterState();
 
@@ -34,6 +40,7 @@ class JobSearchController extends GetxController with SaveJobMixin {
   /// Loads jobs with the current filter. [showLoader] is false for
   /// pull-to-refresh, which has its own indicator and keeps the list visible.
   Future<void> getJobs({bool showLoader = true}) async {
+    final requestId = ++_requestId;
     try {
       if (showLoader) {
         isLoadingJobs = true;
@@ -42,19 +49,36 @@ class JobSearchController extends GetxController with SaveJobMixin {
       final result = await jobsProvider.getJobsList(
         filter: filter.isEmpty ? null : filter.toRequest(),
       );
-      if (result.data != null) {
-        jobsList = result.data;
-        if (isReversed) {
-          jobsList!.data = jobsList!.data?.reversed.toList();
-        }
+      if (requestId != _requestId) return;
+      if (result.data == null && !result.success) {
+        _onLoadFailed(showLoader, result.message);
+        return;
+      }
+      loadFailed = false;
+      jobsList = result.data;
+      SavedJobsSync.applyPending(jobsList);
+      if (isReversed) {
+        jobsList?.data = jobsList?.data?.reversed.toList();
       }
     } catch (e) {
       log(e.toString());
-      if (e is ApiException) showCustomSnackBar(title: e.message);
+      if (requestId == _requestId) {
+        _onLoadFailed(showLoader, ApiException.messageOf(e));
+      }
     } finally {
-      isLoadingJobs = false;
-      update([GetBuilderIDs.recentJobs]);
+      if (requestId == _requestId) {
+        isLoadingJobs = false;
+        update([GetBuilderIDs.recentJobs]);
+      }
     }
+  }
+
+  /// A failed search must not leave the previous results under the new filter
+  /// chips. A failed pull-to-refresh keeps the list, which still matches them.
+  void _onLoadFailed(bool newSearch, String message) {
+    if (newSearch) jobsList = null;
+    loadFailed = true;
+    if (jobsList != null) showCustomSnackBar(title: message);
   }
 
   List<ActiveFilter> get activeFilters => filter.activeFilters(

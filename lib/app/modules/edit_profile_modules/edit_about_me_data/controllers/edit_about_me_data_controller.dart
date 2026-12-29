@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -17,8 +18,11 @@ import '../../../../core/utliz/upload_files_util.dart';
 import '../../../../core/values/localization/get_builder_ids.dart';
 import '../../../../core/values/localization/local_keys.dart';
 import '../../../../core/widgets/dialogs/multi_select_dialog.dart';
+import '../../shared/lookup_cache.dart';
+import '../../shared/profile_editor.dart';
 
-class EditAboutMeDataController extends GetxController {
+class EditAboutMeDataController extends GetxController
+    with ProfileEditorMixin {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
   LookupResponseModel? selectedNationality;
@@ -39,42 +43,59 @@ class EditAboutMeDataController extends GetxController {
   DateTime? selectedBirthDate;
   Gender selectedGender = Gender.Male;
   PlatformFile? profilePhoto;
-  bool isSaveLoading = false;
-  bool isInitializing = true;
   bool isLoadingNationalities = false;
   bool isLoadingCities = false;
   bool isLoadingWorkAreas = false;
+  bool workAreasFailed = false;
   ProfileProvider profileProvider = Get.find<ProfileProvider>();
+  @override
   final AuthService authService = Get.find<AuthService>();
+
+  int _workAreaRequest = 0;
+  File? _restoredPhoto;
+
+  /// The saved picture when it could not be shown; it is sent back unchanged.
+  String? _unreadablePicture;
+
+  @override
+  String get saveButtonId => GetBuilderIDs.profileSaveButton;
+
+  @override
+  bool get isLoadingOptions => isLoadingWorkAreas;
+
+  @override
+  Object? get formValues => [
+    selectedNationality?.id,
+    selectedCity?.id,
+    selectedWorkArea?.id,
+    selectedLanguages,
+    idNumberController.text,
+    phoneNumberController.text,
+    yearsOfExperienceController.text,
+    selectedBirthDate?.toIso8601String(),
+    selectedGender.name,
+    profilePhoto?.path,
+  ];
 
   @override
   void onInit() {
     super.onInit();
-    _initData();
+    initEditor();
   }
 
-  // Lookup lists rarely change: keep them in memory so reopening the screen
-  // doesn't wait on the network again.
-  static LookupResponseModelList? _nationalitiesCache;
-  static LookupResponseModelList? _citiesCache;
-
-  Future<void> _initData() async {
-    try {
-      // 1) Everything that is already known fills in synchronously.
-      final model = authService.profileDetailsModel?.doctor;
-      if (model != null) _fillBasicFields(model);
-      // 2) Dropdown options come in (cached after the first time).
-      await Future.wait([getNationalities(), getCities()]);
-      if (model == null) return;
-      await _selectLookups(model);
-      // 3) The photo is decoded last: it is the slowest part.
-      await _restorePhoto(model);
-    } catch (e) {
-      log(e.toString());
-    } finally {
-      isInitializing = false;
-      update([GetBuilderIDs.editScreenInit]);
-    }
+  @override
+  Future<bool> loadForm() async {
+    // 1) Everything that is already known fills in synchronously.
+    final model = authService.profileDetailsModel?.doctor;
+    if (model != null) _fillBasicFields(model);
+    // 2) Dropdown options come in (cached after the first time).
+    final loaded = await Future.wait([getNationalities(), getCities()]);
+    if (loaded.contains(false)) return false;
+    if (model == null) return true;
+    await _selectLookups(model);
+    // 3) The photo is decoded last: it is the slowest part.
+    await _restorePhoto(model);
+    return true;
   }
 
   void _fillBasicFields(DoctorResponseModel model) {
@@ -108,13 +129,7 @@ class EditAboutMeDataController extends GetxController {
     // Work areas depend on the city, so load them before restoring the saved
     // preferred work area.
     final cityId = selectedCity?.id;
-    if (cityId != null) {
-      await getWorkAreas(cityId);
-      selectedWorkArea = workAreas?.data?.firstWhereOrNull(
-        (a) => a.id == model.preferredWorkAreaId,
-      );
-      update([GetBuilderIDs.workAreaSelectButton]);
-    }
+    if (cityId != null) await getWorkAreas(cityId);
   }
 
   Future<void> _restorePhoto(DoctorResponseModel model) async {
@@ -122,8 +137,17 @@ class EditAboutMeDataController extends GetxController {
     if (picture == null || picture.isEmpty) return;
     try {
       final file = await UploadFilesUtils.base64ToFile(picture);
+      if (file == null) {
+        _unreadablePicture = picture;
+        return;
+      }
+      if (isClosed) {
+        await UploadFilesUtils.deleteTempFile(file);
+        return;
+      }
+      _restoredPhoto = file;
       profilePhoto = PlatformFile(
-        name: file.path.split('/').last,
+        name: file.uri.pathSegments.last,
         path: file.path,
         size: await file.length(),
       );
@@ -140,42 +164,38 @@ class EditAboutMeDataController extends GetxController {
     return (v == 'female' || v == '2') ? Gender.Female : Gender.Male;
   }
 
-  Future<void> getNationalities() async {
-    if (_nationalitiesCache != null) {
-      nationalities = _nationalitiesCache;
-      return;
-    }
+  Future<bool> getNationalities() async {
     isLoadingNationalities = true;
     update([GetBuilderIDs.nationalitySelectButton]);
     try {
-      final result = await profileProvider.getNationalities();
-      if (result.data != null) {
-        nationalities = result.data!;
-        _nationalitiesCache = nationalities;
-      }
+      nationalities = await LookupCache.load(
+        'nationalities',
+        authService,
+        profileProvider.getNationalities,
+      );
+      return true;
     } catch (e) {
       log(e.toString());
+      return false;
     } finally {
       isLoadingNationalities = false;
       update([GetBuilderIDs.nationalitySelectButton]);
     }
   }
 
-  Future<void> getCities() async {
-    if (_citiesCache != null) {
-      cities = _citiesCache;
-      return;
-    }
+  Future<bool> getCities() async {
     isLoadingCities = true;
     update([GetBuilderIDs.citySelectButton]);
     try {
-      final result = await profileProvider.getCities();
-      if (result.data != null) {
-        cities = result.data!;
-        _citiesCache = cities;
-      }
+      cities = await LookupCache.load(
+        'cities',
+        authService,
+        profileProvider.getCities,
+      );
+      return true;
     } catch (e) {
       log(e.toString());
+      return false;
     } finally {
       isLoadingCities = false;
       update([GetBuilderIDs.citySelectButton]);
@@ -183,20 +203,42 @@ class EditAboutMeDataController extends GetxController {
   }
 
   Future<void> getWorkAreas(int cityId) async {
+    final request = ++_workAreaRequest;
+    // The previous city's areas must not stay selectable.
+    workAreas = null;
     selectedWorkArea = null;
+    workAreasFailed = false;
     isLoadingWorkAreas = true;
-    update([GetBuilderIDs.workAreaSelectButton]);
+    update([GetBuilderIDs.workAreaSelectButton, saveButtonId]);
     try {
       final result = await profileProvider.getAreas(cityId);
-      if (result.data != null) {
+      // A later selection has replaced this one.
+      if (request != _workAreaRequest) return;
+      if (result.data == null) {
+        workAreasFailed = true;
+      } else {
         workAreas = result.data!;
+        final saved = authService.profileDetailsModel?.doctor;
+        if (cityId == saved?.cityId) {
+          selectedWorkArea = workAreas?.data?.firstWhereOrNull(
+            (a) => a.id == saved?.preferredWorkAreaId,
+          );
+        }
       }
     } catch (e) {
       log(e.toString());
+      if (request == _workAreaRequest) workAreasFailed = true;
     } finally {
-      isLoadingWorkAreas = false;
-      update([GetBuilderIDs.workAreaSelectButton]);
+      if (request == _workAreaRequest && !isClosed) {
+        isLoadingWorkAreas = false;
+        update([GetBuilderIDs.workAreaSelectButton, saveButtonId]);
+      }
     }
+  }
+
+  void retryWorkAreas() {
+    final id = selectedCity?.id;
+    if (id != null) getWorkAreas(id);
   }
 
   void onSelectNationality(LookupResponseModel? value) {
@@ -205,9 +247,10 @@ class EditAboutMeDataController extends GetxController {
   }
 
   void onSelectCity(LookupResponseModel? value) {
+    final unchanged = value?.id == selectedCity?.id && workAreas != null;
     selectedCity = value;
     update([GetBuilderIDs.citySelectButton]);
-    if (selectedCity?.id != null) getWorkAreas(selectedCity!.id!);
+    if (!unchanged && value?.id != null) getWorkAreas(value!.id!);
   }
 
   void onSelectWorkArea(LookupResponseModel? value) {
@@ -281,6 +324,7 @@ class EditAboutMeDataController extends GetxController {
 
   @override
   void onClose() {
+    UploadFilesUtils.deleteTempFile(_restoredPhoto);
     idNumberController.dispose();
     phoneNumberController.dispose();
     dateOfBirthController.dispose();
@@ -303,44 +347,34 @@ class EditAboutMeDataController extends GetxController {
     return true;
   }
 
-  void onTapSave() async {
-    if (isSaveLoading) return;
-    if (formKey.currentState!.validate() && checkRequiredFieldsIfFilled()) {
-      try {
-        isSaveLoading = true;
-        update([GetBuilderIDs.profileSaveButton]);
-        final String? profilePictureBase = (profilePhoto == null)
-            ? null
-            : await UploadFilesUtils.platformFileToBase64DataUrl(profilePhoto!);
-
-        final result = await profileProvider.updateDoctorDetails(
-          doctorRequestModel: DoctorRequestModel(
-            city: selectedCity?.id.toString(),
-            preferredWorkArea: selectedWorkArea?.id.toString(),
-            nationality: selectedNationality?.id,
-            gender: selectedGender == Gender.Male ? 1 : 2,
-            idNumber: idNumberController.text,
-            phoneNumber: phoneNumberController.text,
-            profilePicture: profilePictureBase,
-            dateOfBirth: DateFormatter.formatDate(selectedBirthDate!),
-            languages: selectedLanguages,
-            userName: authService.userName,
-            yearsOfExperience: int.tryParse(
-              yearsOfExperienceController.text.trim(),
-            ),
-          ),
-        );
-        if (result.success) {
-          Get.back(result: true);
-        }
-        showCustomSnackBar(title: result.message, isError: !result.success);
-      } catch (e) {
-        log(e.toString());
-        showCustomSnackBar(title: LocalKeys.kSomethingWentWrong);
-      } finally {
-        isSaveLoading = false;
-        update([GetBuilderIDs.profileSaveButton]);
-      }
+  Future<void> onTapSave() async {
+    // The form does not exist while loading.
+    if (!canSave) return;
+    if (!formKey.currentState!.validate() || !checkRequiredFieldsIfFilled()) {
+      return;
     }
+    await runSave(() async {
+      final String? profilePictureBase = (profilePhoto == null)
+          ? _unreadablePicture
+          : await UploadFilesUtils.platformFileToBase64DataUrl(profilePhoto!);
+
+      return profileProvider.updateDoctorDetails(
+        doctorRequestModel: DoctorRequestModel(
+          city: selectedCity?.id.toString(),
+          preferredWorkArea: selectedWorkArea?.id.toString(),
+          nationality: selectedNationality?.id,
+          gender: selectedGender == Gender.Male ? 1 : 2,
+          idNumber: idNumberController.text,
+          phoneNumber: phoneNumberController.text,
+          profilePicture: profilePictureBase,
+          dateOfBirth: DateFormatter.formatDate(selectedBirthDate!),
+          languages: selectedLanguages,
+          userName: authService.userName,
+          yearsOfExperience: int.tryParse(
+            yearsOfExperienceController.text.trim(),
+          ),
+        ),
+      );
+    });
   }
 }

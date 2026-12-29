@@ -11,6 +11,7 @@ import '../../../../core/helpers/string_validators.dart';
 import '../../../../core/values/app_text_style.dart';
 import '../../../../core/values/localization/get_builder_ids.dart';
 import '../../../../core/values/localization/local_keys.dart';
+import '../../../../core/widgets/app_error_widget.dart';
 import '../../../../core/widgets/app_multi_select_drop_down.dart';
 import '../../../../core/widgets/app_text.dart';
 import '../../../../core/widgets/app_textfield.dart';
@@ -41,6 +42,9 @@ class ProfileDetailsWidget extends GetView<ProfileDetailsController> {
         GetBuilder<ProfileDetailsController>(
           id: GetBuilderIDs.nationalitySelectButton,
           builder: (controller) {
+            if (controller.nationalitiesFailed) {
+              return AppErrorWidget(onRetry: controller.getNationalities);
+            }
             return FormDropdown<LookupResponseModel>(
               items: controller.nationalities?.data ?? [],
               initialValue: controller.selectedNationality,
@@ -169,6 +173,9 @@ class ProfileDetailsWidget extends GetView<ProfileDetailsController> {
         GetBuilder<ProfileDetailsController>(
           id: GetBuilderIDs.citySelectButton,
           builder: (controller) {
+            if (controller.citiesFailed) {
+              return AppErrorWidget(onRetry: controller.getCities);
+            }
             return FormDropdown<LookupResponseModel>(
               items: controller.cities?.data ?? [],
               initialValue: controller.selectedCity,
@@ -187,6 +194,12 @@ class ProfileDetailsWidget extends GetView<ProfileDetailsController> {
         GetBuilder<ProfileDetailsController>(
           id: GetBuilderIDs.workAreaSelectButton,
           builder: (controller) {
+            if (controller.workAreasFailed) {
+              return AppErrorWidget(
+                onRetry: () =>
+                    controller.getWorkAreas(controller.selectedCity!.id!),
+              );
+            }
             return FormDropdown<LookupResponseModel>(
               key: ValueKey(controller.selectedCity?.id),
               items: controller.workAreas?.data ?? [],

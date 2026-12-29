@@ -40,6 +40,12 @@ class _RatingWidgetState extends State<RatingWidget> {
     currentRating = widget.rating;
   }
 
+  @override
+  void didUpdateWidget(RatingWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.rating != widget.rating) currentRating = widget.rating;
+  }
+
   void updateRating(double value) {
     if (!widget.interactive) return;
 
@@ -74,7 +80,22 @@ class _RatingWidgetState extends State<RatingWidget> {
           star = filledStar;
         } else if (starIndex == currentRating.floor() + 1 &&
             currentRating % 1 != 0) {
-          star = widget.halfFilledWidget ?? filledStar;
+          // Only the matching share of the star is filled: 3.2 is not 4.
+          star =
+              widget.halfFilledWidget ??
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  unfilledStar,
+                  ClipRect(
+                    clipper: _StarClipper(
+                      currentRating % 1,
+                      Directionality.of(context),
+                    ),
+                    child: filledStar,
+                  ),
+                ],
+              );
         } else {
           star = unfilledStar;
         }
@@ -103,4 +124,24 @@ class _RatingWidgetState extends State<RatingWidget> {
       }),
     );
   }
+}
+
+/// Keeps the leading [fraction] of a star.
+class _StarClipper extends CustomClipper<Rect> {
+  const _StarClipper(this.fraction, this.textDirection);
+
+  final double fraction;
+  final TextDirection textDirection;
+
+  @override
+  Rect getClip(Size size) {
+    final width = size.width * fraction;
+    final left = textDirection == TextDirection.rtl ? size.width - width : 0.0;
+    return Rect.fromLTWH(left, 0, width, size.height);
+  }
+
+  @override
+  bool shouldReclip(_StarClipper oldClipper) =>
+      oldClipper.fraction != fraction ||
+      oldClipper.textDirection != textDirection;
 }

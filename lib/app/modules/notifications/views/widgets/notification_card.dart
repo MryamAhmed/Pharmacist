@@ -31,7 +31,7 @@ class NotificationCard extends StatelessWidget {
             width: 40.spMin,
             decoration: const BoxDecoration(shape: BoxShape.circle),
             child: ClipOval(
-              child: Image.asset(Assets.images.backgrounds.jobImage.path),
+              child: Image.asset(Assets.images.notificationLogo.path),
             ),
           ),
           const Gap(12),

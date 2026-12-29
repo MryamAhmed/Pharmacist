@@ -6,7 +6,8 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <application
-        android:label="job_finder"
+        android:label="MedAlly"
+        android:allowBackup="false"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon">
         <activity

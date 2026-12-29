@@ -23,10 +23,9 @@ class AboutJobWidget extends GetView<JobDetailsController> {
                 title: LocalKeys.kJobDescription.tr,
                 description: jobDetails!.description,
               ),
-              const Gap(16),
-              TitleDescriptionWidget(
-                title: LocalKeys.kRequirements.tr,
-                description: jobDetails!.requirements,
+              ..._optional(
+                LocalKeys.kRequirements.tr,
+                jobDetails!.requirements,
               ),
               const Gap(16),
               AppText(
@@ -49,7 +48,25 @@ class AboutJobWidget extends GetView<JobDetailsController> {
               ],
               TitleDescriptionWidget(
                 title: LocalKeys.kJobType.tr,
-                description: jobDetails!.jobType,
+                description: _jobType(jobDetails!.jobType),
+              ),
+              ..._optional(
+                LocalKeys.kJobWorkplace.tr,
+                jobDetails!.workplaceType,
+              ),
+              ..._optional(LocalKeys.kPositionLevel.tr, jobDetails!.position),
+              ..._optional(
+                LocalKeys.kHourlyRate.tr,
+                jobDetails!.hourRate == null
+                    ? null
+                    : '${_number(jobDetails!.hourRate!)}'
+                          '${LocalKeys.kPerHourShort.tr}',
+              ),
+              ..._optional(
+                LocalKeys.kBonus.tr,
+                (jobDetails!.bonus ?? 0) > 0
+                    ? _number(jobDetails!.bonus!)
+                    : null,
               ),
               if (jobDetails!.facilities != null &&
                   jobDetails!.facilities!.isNotEmpty) ...[
@@ -62,4 +79,23 @@ class AboutJobWidget extends GetView<JobDetailsController> {
             ],
           );
   }
+
+  /// The server sends enum names such as "FullTime".
+  String? _jobType(String? value) => switch (value) {
+    'FullTime' => LocalKeys.kFullTime.tr,
+    'PartTime' => LocalKeys.kPartTime.tr,
+    _ => value,
+  };
+
+  /// A titled row, left out when there is nothing to show.
+  List<Widget> _optional(String title, String? value) => [
+    if (value != null && value.trim().isNotEmpty) ...[
+      const Gap(16),
+      TitleDescriptionWidget(title: title, description: value),
+    ],
+  ];
+
+  /// 20.0 -> "20", 20.5 -> "20.5".
+  String _number(double value) =>
+      value == value.roundToDouble() ? '${value.round()}' : '$value';
 }

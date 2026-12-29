@@ -10,6 +10,8 @@ import 'package:job_finder/app/core/widgets/app_text.dart';
 
 import '../../../../core/values/app_colors.dart';
 import '../../../../core/widgets/App_button.dart';
+import '../../../../core/widgets/app_error_widget.dart';
+import '../../shared/profile_editor.dart';
 import '../controllers/edit_certificates_controller.dart';
 import 'widgets/certificate_card.dart';
 
@@ -17,7 +19,10 @@ class EditCertificatesView extends GetView<EditCertificatesController> {
   const EditCertificatesView({Key? key}) : super(key: key);
   @override
   Widget build(BuildContext context) {
-    return AppScaffold(
+    return LeaveGuard(
+      onLeave: controller.requestLeave,
+      child: AppScaffold(
+      onBack: controller.requestLeave,
       showAppBar: true,
       appBarTitle: LocalKeys.kCertificates.tr,
       bottomNavigationBar: GetBuilder<EditCertificatesController>(
@@ -26,18 +31,23 @@ class EditCertificatesView extends GetView<EditCertificatesController> {
           return AppButton(
             text: LocalKeys.kSave.tr,
             onPressed: controller.onTapSave,
-            isLoading: controller.addCertificateLoading,
+            isLoading: controller.isSaving,
+            isDisabled: controller.isInitializing || controller.loadFailed,
             backgroundColor: AppColors.primaryColor,
           );
         },
       ),
-      body: SingleChildScrollView(
+      body: GetBuilder<EditCertificatesController>(
+        id: GetBuilderIDs.editScreenInit,
+        builder: (_) => controller.isInitializing
+            ? const AppLoadingWidget()
+            : controller.loadFailed
+            ? AppErrorWidget(onRetry: controller.initEditor)
+            : SingleChildScrollView(
         child: GetBuilder<EditCertificatesController>(
           id: GetBuilderIDs.certificatesView,
           builder: (controller) {
-            return controller.getCertificateLoading
-                ? const Center(child: AppLoadingWidget())
-                : Column(
+            return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       ListView.separated(
@@ -46,7 +56,9 @@ class EditCertificatesView extends GetView<EditCertificatesController> {
                         itemBuilder: (context, index) => CertificateCard(
                           certificate: controller.certificates[index],
                           onDeleteFile: () {
-                            controller.deleteCertificate(index);
+                            controller.deleteCertificate(
+                              controller.certificates[index],
+                            );
                           },
                           certificateFile:
                               controller.certificateFiles.length > index
@@ -68,6 +80,8 @@ class EditCertificatesView extends GetView<EditCertificatesController> {
                   );
           },
         ),
+      ),
+      ),
       ),
     );
   }

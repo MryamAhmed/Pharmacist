@@ -100,23 +100,39 @@ class _AppTextFieldState extends State<AppTextField> {
   void initState() {
     super.initState();
     _obscureText = widget.isPassword;
+    widget.controller?.addListener(_keepCursorAtEnd);
+  }
+
+  @override
+  void didUpdateWidget(AppTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller?.removeListener(_keepCursorAtEnd);
+      widget.controller?.addListener(_keepCursorAtEnd);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller?.removeListener(_keepCursorAtEnd);
+    super.dispose();
+  }
+
+  void _keepCursorAtEnd() {
+    final controller = widget.controller;
+    if (controller == null) return;
+    if (controller.selection ==
+        TextSelection.fromPosition(
+          TextPosition(offset: controller.text.length - 1),
+        )) {
+      controller.selection = TextSelection.fromPosition(
+        TextPosition(offset: controller.text.length),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    widget.controller?.addListener(() {
-      if (widget.controller != null) {
-        if (widget.controller!.selection ==
-            TextSelection.fromPosition(
-              TextPosition(offset: widget.controller!.text.length - 1),
-            )) {
-          widget.controller!.selection = TextSelection.fromPosition(
-            TextPosition(offset: widget.controller!.text.length),
-          );
-        }
-      }
-    });
-
     final List<TextInputFormatter> formatters = [
       if (widget.isOneWordOnly) FilteringTextInputFormatter.deny(RegExp(r'\s')),
       ...?widget.inputFormatters,

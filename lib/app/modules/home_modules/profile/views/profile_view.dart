@@ -12,6 +12,7 @@ import 'package:job_finder/app/modules/home_modules/profile/views/widgets/skills
 import '../../../../core/values/app_colors.dart';
 import '../../../../core/values/app_values.dart';
 import '../../../../core/values/localization/get_builder_ids.dart';
+import '../../../../core/widgets/app_error_widget.dart';
 import '../controllers/profile_controller.dart';
 
 class ProfileView extends GetView<ProfileController> {
@@ -29,7 +30,10 @@ class ProfileView extends GetView<ProfileController> {
                   children: [
                     const ProfileHeaderWidget(),
                     Expanded(
-                      child: RefreshIndicator(
+                      // A failed load must not look like an empty profile.
+                      child: controller.doctorProfileModel == null
+                          ? AppErrorWidget(onRetry: controller.getProfileData)
+                          : RefreshIndicator(
                         onRefresh: controller.getProfileData,
                         color: AppColors.primaryColor,
                         child: SingleChildScrollView(

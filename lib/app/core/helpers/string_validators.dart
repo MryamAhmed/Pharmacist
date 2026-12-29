@@ -57,7 +57,7 @@ class StringValidators {
 
     mobile = mobile!;
 
-    const String exp = r'(^(?:[+0]9)?[0-9]{10,12}$)';
+    const String exp = r'^(?:\+[1-9][0-9]{7,14}|[0-9]{10,14})$';
 
     if (!RegExp(exp).hasMatch(mobile)) {
       return _wrongStructure(AppConstants.mobile);
@@ -93,7 +93,7 @@ class StringValidators {
   // Empty or null validation return fieldEmpty
   static String? validateEmpty(String? value) {
     if (value == null) return fieldEmpty;
-    if (value.isEmpty) return fieldEmpty;
+    if (value.trim().isEmpty) return fieldEmpty;
     return null;
   }
 

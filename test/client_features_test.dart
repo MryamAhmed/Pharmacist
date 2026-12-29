@@ -20,7 +20,10 @@ class _FakeAuthService extends GetxController implements AuthService {
   int registerCalls = 0;
 
   @override
-  Future<void> register({required RegisterDataModel registerData}) async {
+  Future<void> register({
+    required RegisterDataModel registerData,
+    bool rememberMe = true,
+  }) async {
     registerCalls++;
   }
 

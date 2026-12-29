@@ -2,7 +2,9 @@ import 'dart:developer';
 
 import 'package:get/get.dart';
 
+import '../../../core/exceptions/api_exception.dart';
 import '../../../core/utliz/custom_snackbar.dart';
+import '../../../core/utliz/date_formatter.dart';
 import '../../../core/utliz/pick_date_util.dart';
 import '../../../core/values/localization/get_builder_ids.dart';
 import '../../../core/values/localization/local_keys.dart';
@@ -13,9 +15,14 @@ import '../../../data/providers/job_experience_provider.dart';
 class ExperienceDetailsController extends GetxController {
   final JobExperienceProvider jobExperienceProvider =
       Get.find<JobExperienceProvider>();
-  int? currentPosition = 0;
+  int? currentPosition;
   List<ExperienceFormDataModel> jobs = [ExperienceFormDataModel()];
   bool isSaveLoading = false;
+
+  /// The picked dates; the text fields only show them formatted.
+  final Map<ExperienceFormDataModel, DateTime> startDates = {};
+  final Map<ExperienceFormDataModel, DateTime> endDates = {};
+  final List<ExperienceFormDataModel> _removedJobs = [];
 
   void addJob() {
     jobs.add(ExperienceFormDataModel());
@@ -23,9 +30,16 @@ class ExperienceDetailsController extends GetxController {
   }
 
   void removeJob(int index) {
-    jobs.removeAt(index);
-    if (currentPosition == index) {
+    final job = jobs.removeAt(index);
+    // Disposed in onClose: its fields are still on screen until the rebuild.
+    _removedJobs.add(job);
+    startDates.remove(job);
+    endDates.remove(job);
+    final current = currentPosition;
+    if (current == index) {
       currentPosition = null;
+    } else if (current != null && current > index) {
+      currentPosition = current - 1;
     }
     update([
       GetBuilderIDs.experienceJobs,
@@ -37,7 +51,9 @@ class ExperienceDetailsController extends GetxController {
     PickDateUtil.pickDate(
       lastDate: DateTime.now(),
       resultCallBack: (date) {
-        jobs[index].startDateController.text = date.toIso8601String();
+        startDates[jobs[index]] = date;
+        jobs[index].startDateController.text =
+            DateFormatter.formatDateToMMMYYYY(date: date);
       },
       context: Get.context!,
     );
@@ -47,9 +63,11 @@ class ExperienceDetailsController extends GetxController {
     if (index == currentPosition) return;
     PickDateUtil.pickDate(
       lastDate: DateTime.now(),
-      firstDate: DateTime.tryParse(jobs[index].startDateController.text),
+      firstDate: startDates[jobs[index]],
       resultCallBack: (date) {
-        jobs[index].endDateController.text = date.toIso8601String();
+        endDates[jobs[index]] = date;
+        jobs[index].endDateController.text =
+            DateFormatter.formatDateToMMMYYYY(date: date);
       },
       context: Get.context!,
     );
@@ -61,6 +79,7 @@ class ExperienceDetailsController extends GetxController {
     } else {
       currentPosition = index;
       jobs[index].endDateController.clear();
+      endDates.remove(jobs[index]);
     }
     update([GetBuilderIDs.currentPositionCheckBox]);
   }
@@ -69,13 +88,11 @@ class ExperienceDetailsController extends GetxController {
     for (int i = 0; i < jobs.length; i++) {
       if (currentPosition == i) continue;
 
-      final startText = jobs[i].startDateController.text;
-      final endText = jobs[i].endDateController.text;
-      final startDate = DateTime.tryParse(startText);
-      final endDate = DateTime.tryParse(endText);
+      final startDate = startDates[jobs[i]];
+      final endDate = endDates[jobs[i]];
 
       if (startDate == null || endDate == null) {
-        showCustomSnackBar(title: LocalKeys.kSomethingWentWrong);
+        showCustomSnackBar(title: LocalKeys.kSomethingWentWrong.tr);
         return false;
       }
 
@@ -101,8 +118,8 @@ class ExperienceDetailsController extends GetxController {
             return ExperienceRequestModel(
               pharmacyName: e.companyController.text,
               jobTitle: e.jobTitleController.text,
-              startDate: e.startDateController.text,
-              endDate: e.endDateController.text,
+              startDate: startDates[e]?.toIso8601String() ?? '',
+              endDate: endDates[e]?.toIso8601String() ?? '',
               isCurrent: index == currentPosition,
             );
           }).toList(),
@@ -111,7 +128,7 @@ class ExperienceDetailsController extends GetxController {
         return result.success;
       } catch (e) {
         log(e.toString());
-        showCustomSnackBar(title: LocalKeys.kSomethingWentWrong.tr);
+        showCustomSnackBar(title: ApiException.messageOf(e));
         return false;
       } finally {
         isSaveLoading = false;
@@ -119,5 +136,16 @@ class ExperienceDetailsController extends GetxController {
     }
 
     return false;
+  }
+
+  @override
+  void onClose() {
+    for (final job in [...jobs, ..._removedJobs]) {
+      job.companyController.dispose();
+      job.jobTitleController.dispose();
+      job.startDateController.dispose();
+      job.endDateController.dispose();
+    }
+    super.onClose();
   }
 }

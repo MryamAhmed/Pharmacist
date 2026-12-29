@@ -3,6 +3,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:job_finder/app/core/exceptions/api_exception.dart';
 import 'package:job_finder/app/core/utliz/custom_snackbar.dart';
 import 'package:job_finder/app/core/values/localization/local_keys.dart';
 import 'package:job_finder/app/data/models/skill_model.dart';
@@ -10,9 +11,11 @@ import 'package:job_finder/app/data/providers/skills_provider.dart';
 
 import '../../../../core/values/localization/get_builder_ids.dart';
 import '../../../../data/services/auth_service.dart';
+import '../../shared/profile_editor.dart';
 
-class EditSkillsController extends GetxController {
+class EditSkillsController extends GetxController with ProfileEditorMixin {
   final skillsProvider = Get.find<SkillsProvider>();
+  @override
   final AuthService authService = Get.find<AuthService>();
 
   List<SkillModel> skills = [];
@@ -20,7 +23,7 @@ class EditSkillsController extends GetxController {
   List<SkillModel> selectedSkills = [];
 
   bool isLoadingGetSkills = false;
-  bool isLoadingSaveSkills = false;
+  bool skillsFailed = false;
   bool isAddingSkill = false;
 
   final TextEditingController searchController = TextEditingController();
@@ -28,9 +31,23 @@ class EditSkillsController extends GetxController {
   Timer? _debounce;
 
   @override
+  String get saveButtonId => GetBuilderIDs.skillsSaveButton;
+
+  @override
+  Object? get formValues =>
+      selectedSkills.map((e) => e.id ?? '').toList()..sort();
+
+  @override
+  Future<bool> loadForm() async {
+    setCurrentSkills();
+    update([GetBuilderIDs.skillsSelector]);
+    return true;
+  }
+
+  @override
   void onInit() {
     super.onInit();
-    setCurrentSkills();
+    initEditor();
     getSkills();
     searchController.addListener(onSearchChanged);
   }
@@ -41,21 +58,25 @@ class EditSkillsController extends GetxController {
     selectedSkills = List.of(authService.profileDetailsModel?.skills ?? []);
   }
 
-  void getSkills() async {
+  Future<void> getSkills() async {
     try {
       isLoadingGetSkills = true;
+      skillsFailed = false;
       update([GetBuilderIDs.skillsSelector]);
 
       final result = await skillsProvider.getSkills();
       if (result.data != null) {
-        skills = result.data!.data!;
+        skills = result.data!.data ?? [];
         filteredSkills = skills;
+      } else {
+        skillsFailed = true;
       }
     } catch (e) {
       log(e.toString());
+      skillsFailed = true;
     } finally {
       isLoadingGetSkills = false;
-      update([GetBuilderIDs.skillsSelector]);
+      if (!isClosed) update([GetBuilderIDs.skillsSelector]);
     }
   }
 
@@ -108,6 +129,8 @@ class EditSkillsController extends GetxController {
   }
 
   Future<void> addSkill(String keyword) async {
+    // Without the list we cannot tell whether the skill already exists.
+    if (isAddingSkill || isLoadingGetSkills || skillsFailed) return;
     try {
       final cleanKeyword = keyword.trim();
 
@@ -132,39 +155,31 @@ class EditSkillsController extends GetxController {
         skills.add(newSkill);
         filteredSkills = skills;
         onSelectSkill(newSkill);
+      } else {
+        showCustomSnackBar(
+          title: result.message.isEmpty
+              ? LocalKeys.kSomethingWentWrong.tr
+              : result.message,
+        );
       }
     } catch (e) {
       log(e.toString());
+      showCustomSnackBar(title: ApiException.messageOf(e));
     } finally {
       isAddingSkill = false;
       update([GetBuilderIDs.skillsSelector]);
     }
   }
 
-  void onTapSave() async {
-    if (isLoadingSaveSkills) return;
+  Future<void> onTapSave() async {
+    if (!canSave) return;
     if (selectedSkills.isEmpty) {
-      showCustomSnackBar(title: LocalKeys.k5ItemsLimit.tr);
+      showCustomSnackBar(title: LocalKeys.kSelectAtLeastOneSkill.tr);
       return;
     }
-    try {
-      isLoadingSaveSkills = true;
-      update([GetBuilderIDs.skillsSaveButton]);
-      final result = await skillsProvider.updateSkills(
-        skillsList: selectedSkills,
-      );
-
-      if (result.success) {
-        Get.back(result: true);
-      }
-      showCustomSnackBar(title: result.message, isError: !result.success);
-    } catch (e) {
-      log(e.toString());
-      showCustomSnackBar(title: LocalKeys.kSomethingWentWrong.tr);
-    } finally {
-      isLoadingSaveSkills = false;
-      update([GetBuilderIDs.skillsSaveButton]);
-    }
+    await runSave(
+      () => skillsProvider.updateSkills(skillsList: selectedSkills),
+    );
   }
 
   @override

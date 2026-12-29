@@ -17,6 +17,16 @@ class ExperienceCardWidget extends GetView<ProfileController> {
     required this.experienceResponseModel,
   });
   final List<ExperienceResponseModel>? experienceResponseModel;
+
+  String _period(ExperienceResponseModel job) {
+    final start = DateFormatter.formatDateToMMMYYYY(stringDate: job.startDate);
+    if (start.isEmpty) return "";
+    final end = (job.isCurrent ?? false)
+        ? LocalKeys.kPresent.tr
+        : DateFormatter.formatDateToMMMYYYY(stringDate: job.endDate);
+    return end.isEmpty ? start : "$start - $end";
+  }
+
   @override
   Widget build(BuildContext context) {
     return EditItemWidget(
@@ -27,29 +37,24 @@ class ExperienceCardWidget extends GetView<ProfileController> {
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppText(
-                  text: experienceResponseModel?.first.jobTitle ?? "",
-                  style: AppTextStyles.englishBold14,
-                ),
-                const Gap(8),
-                AppText(
-                  text: experienceResponseModel?.first.pharmacyName ?? "",
-                  style: AppTextStyles.englishRegular14,
-                ),
-                if (experienceResponseModel?.first.startDate != null &&
-                    experienceResponseModel?.first.endDate != null)
+                for (final (index, job)
+                    in experienceResponseModel!.indexed) ...[
+                  if (index > 0) const Gap(12),
                   AppText(
-                    text:
-                        "${DateFormatter.formatDateToMMMYYYY(stringDate: experienceResponseModel?.first.startDate!)} - "
-                        "${DateFormatter.formatDateToMMMYYYY(stringDate: experienceResponseModel?.first.endDate!)}",
-                    style: AppTextStyles.englishRegular14,
-                  )
-                else if (experienceResponseModel?.first.startDate != null)
+                    text: job.jobTitle ?? "",
+                    style: AppTextStyles.englishBold14,
+                  ),
+                  const Gap(8),
                   AppText(
-                    text:
-                        "${DateFormatter.formatDateToMMMYYYY(stringDate: experienceResponseModel?.first.startDate!)} ",
+                    text: job.pharmacyName ?? "",
                     style: AppTextStyles.englishRegular14,
                   ),
+                  if (_period(job).isNotEmpty)
+                    AppText(
+                      text: _period(job),
+                      style: AppTextStyles.englishRegular14,
+                    ),
+                ],
               ],
             )
           : null,

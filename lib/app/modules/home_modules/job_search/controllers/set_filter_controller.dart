@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:job_finder/app/core/values/localization/local_keys.dart';
 import 'package:job_finder/app/modules/home_modules/job_search/controllers/job_search_controller.dart';
 
+import '../../../../core/utliz/close_route.dart';
 import '../../../../core/utliz/custom_snackbar.dart';
 import '../../../../core/values/localization/get_builder_ids.dart';
 import '../../../../data/models/job_filter_state.dart';
@@ -38,49 +39,157 @@ class SetFilterController extends GetxController {
   bool isLoadingPositionLevels = false;
   bool isLoadingApply = false;
 
+  // A failed lookup shows a retry instead of an empty list.
+  bool citiesFailed = false;
+  bool jobTypesFailed = false;
+  bool workPlacesFailed = false;
+  bool positionLevelsFailed = false;
+
+  bool get isLoadingLookups =>
+      isLoadingCities ||
+      isLoadingJobTypes ||
+      isLoadingWorkPlaces ||
+      isLoadingPositionLevels;
+
   static const RangeValues _defaultSalaryRange = RangeValues(10, 40);
   bool salaryTouched = false;
 
   @override
   void onInit() {
     super.onInit();
-    _loadLookupsAndRestore();
-  }
-
-  Future<void> _loadLookupsAndRestore() async {
-    await Future.wait([
-      getCities(),
-      getJobTypes(),
-      getPositionLevels(),
-      getWorkPlaceTypes(),
-    ]);
     _restoreCurrentFilter();
+    getCities();
+    getJobTypes();
+    getPositionLevels();
+    getWorkPlaceTypes();
   }
 
-  /// Reopening the screen shows what is currently applied. The saved models
-  /// come from an older request, so they are matched by id against the new
-  /// lists (the dropdowns compare by instance).
+  /// Reopening the screen shows what is currently applied. This happens before
+  /// the lookups load, so a failed one does not drop its selection.
   void _restoreCurrentFilter() {
     if (!Get.isRegistered<JobSearchController>()) return;
     final current = Get.find<JobSearchController>().filter;
     if (current.isEmpty) return;
-    selectedCity = cities?.data?.firstWhereOrNull(
-      (e) => e.id == current.city?.id,
-    );
-    selectedPositionLevel = positionLevel?.data?.firstWhereOrNull(
-      (e) => e.id == current.positionLevel?.id,
-    );
-    selectedJobTypes = (jobTypes?.data ?? [])
-        .where((e) => current.jobTypes.any((x) => x.id == e.id))
-        .toList();
-    selectedWorkPlaces = (workPlaces?.data ?? [])
-        .where((e) => current.workPlaces.any((x) => x.id == e.id))
-        .toList();
+    selectedCity = current.city;
+    selectedPositionLevel = current.positionLevel;
+    selectedJobTypes = List.of(current.jobTypes);
+    selectedWorkPlaces = List.of(current.workPlaces);
     if (current.salary != null) {
       salaryRange = current.salary!;
       salaryTouched = true;
     }
     experienceController.text = current.experience?.toString() ?? '';
+  }
+
+  /// The selected models come from an older request, so they are matched by id
+  /// against the new list (the dropdowns compare by instance).
+  LookupResponseModel? _match(
+    LookupResponseModelList? list,
+    LookupResponseModel? selected,
+  ) => selected == null
+      ? null
+      : list?.data?.firstWhereOrNull((e) => e.id == selected.id);
+
+  List<LookupResponseModel> _matchAll(
+    LookupResponseModelList? list,
+    List<LookupResponseModel> selected,
+  ) => (list?.data ?? [])
+      .where((e) => selected.any((x) => x.id == e.id))
+      .toList();
+
+  Future<void> getCities() async {
+    isLoadingCities = true;
+    citiesFailed = false;
+    update([GetBuilderIDs.selectCity, GetBuilderIDs.applyButton]);
+    try {
+      final result = await profileProvider.getCities();
+      if (result.data != null) {
+        cities = result.data!;
+        selectedCity = _match(cities, selectedCity);
+      } else {
+        citiesFailed = true;
+      }
+    } catch (e) {
+      log(e.toString());
+      citiesFailed = true;
+    } finally {
+      isLoadingCities = false;
+      update([GetBuilderIDs.selectCity, GetBuilderIDs.applyButton]);
+    }
+  }
+
+  Future<void> getJobTypes() async {
+    isLoadingJobTypes = true;
+    jobTypesFailed = false;
+    update([GetBuilderIDs.jobTypeSelect, GetBuilderIDs.applyButton]);
+    try {
+      final result = await lookupsProvider.getJobTypes();
+      if (result.data != null) {
+        jobTypes = result.data!;
+        selectedJobTypes = _matchAll(jobTypes, selectedJobTypes);
+      } else {
+        jobTypesFailed = true;
+      }
+    } catch (e) {
+      log(e.toString());
+      jobTypesFailed = true;
+    } finally {
+      isLoadingJobTypes = false;
+      update([GetBuilderIDs.jobTypeSelect, GetBuilderIDs.applyButton]);
+    }
+  }
+
+  Future<void> getWorkPlaceTypes() async {
+    isLoadingWorkPlaces = true;
+    workPlacesFailed = false;
+    update([GetBuilderIDs.workPlaceSelect, GetBuilderIDs.applyButton]);
+    try {
+      final result = await lookupsProvider.getWorkplaceTypes();
+      if (result.data != null) {
+        workPlaces = result.data!;
+        selectedWorkPlaces = _matchAll(workPlaces, selectedWorkPlaces);
+      } else {
+        workPlacesFailed = true;
+      }
+    } catch (e) {
+      log(e.toString());
+      workPlacesFailed = true;
+    } finally {
+      isLoadingWorkPlaces = false;
+      update([GetBuilderIDs.workPlaceSelect, GetBuilderIDs.applyButton]);
+    }
+  }
+
+  Future<void> getPositionLevels() async {
+    isLoadingPositionLevels = true;
+    positionLevelsFailed = false;
+    update([GetBuilderIDs.selectPositionLevel, GetBuilderIDs.applyButton]);
+    try {
+      final result = await lookupsProvider.getPositionLevels();
+      if (result.data != null) {
+        positionLevel = result.data!;
+        selectedPositionLevel = _match(positionLevel, selectedPositionLevel);
+      } else {
+        positionLevelsFailed = true;
+      }
+    } catch (e) {
+      log(e.toString());
+      positionLevelsFailed = true;
+    } finally {
+      isLoadingPositionLevels = false;
+      update([GetBuilderIDs.selectPositionLevel, GetBuilderIDs.applyButton]);
+    }
+  }
+
+  /// Clears every selection on this screen; Apply then shows all jobs.
+  void onReset() {
+    selectedCity = null;
+    selectedPositionLevel = null;
+    selectedJobTypes = [];
+    selectedWorkPlaces = [];
+    salaryRange = _defaultSalaryRange;
+    salaryTouched = false;
+    experienceController.clear();
     update([
       GetBuilderIDs.selectCity,
       GetBuilderIDs.selectPositionLevel,
@@ -88,70 +197,6 @@ class SetFilterController extends GetxController {
       GetBuilderIDs.workPlaceSelect,
       GetBuilderIDs.salaryRangeSlider,
     ]);
-  }
-
-  Future<void> getCities() async {
-    isLoadingCities = true;
-    update([GetBuilderIDs.selectCity]);
-    try {
-      final result = await profileProvider.getCities();
-      if (result.data != null) {
-        cities = result.data!;
-      }
-    } catch (e) {
-      log(e.toString());
-    } finally {
-      isLoadingCities = false;
-      update([GetBuilderIDs.selectCity]);
-    }
-  }
-
-  Future<void> getJobTypes() async {
-    isLoadingJobTypes = true;
-    update([GetBuilderIDs.jobTypeSelect]);
-    try {
-      final result = await lookupsProvider.getJobTypes();
-      if (result.data != null) {
-        jobTypes = result.data!;
-      }
-    } catch (e) {
-      log(e.toString());
-    } finally {
-      isLoadingJobTypes = false;
-      update([GetBuilderIDs.jobTypeSelect]);
-    }
-  }
-
-  Future<void> getWorkPlaceTypes() async {
-    isLoadingWorkPlaces = true;
-    update([GetBuilderIDs.workPlaceSelect]);
-    try {
-      final result = await lookupsProvider.getWorkplaceTypes();
-      if (result.data != null) {
-        workPlaces = result.data!;
-      }
-    } catch (e) {
-      log(e.toString());
-    } finally {
-      isLoadingWorkPlaces = false;
-      update([GetBuilderIDs.workPlaceSelect]);
-    }
-  }
-
-  Future<void> getPositionLevels() async {
-    isLoadingPositionLevels = true;
-    update([GetBuilderIDs.selectPositionLevel]);
-    try {
-      final result = await lookupsProvider.getPositionLevels();
-      if (result.data != null) {
-        positionLevel = result.data!;
-      }
-    } catch (e) {
-      log(e.toString());
-    } finally {
-      isLoadingPositionLevels = false;
-      update([GetBuilderIDs.selectPositionLevel]);
-    }
   }
 
   void onSelectCity(LookupResponseModel? value) {
@@ -181,7 +226,7 @@ class SetFilterController extends GetxController {
   }
 
   void onApply() async {
-    if (isLoadingApply) return;
+    if (isLoadingApply || isLoadingLookups) return;
     try {
       isLoadingApply = true;
       update([GetBuilderIDs.applyButton]);
@@ -195,7 +240,8 @@ class SetFilterController extends GetxController {
         experience: int.tryParse(experienceController.text.trim()),
       );
       await Get.find<JobSearchController>().applyFilter(state);
-      Get.back();
+      // The user may have left while the search was running.
+      if (!isClosed) closeRoute();
     } catch (e) {
       log(e.toString());
       showCustomSnackBar(title: LocalKeys.kSomethingWentWrong.tr);

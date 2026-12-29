@@ -5,6 +5,7 @@ import '../../../../core/values/localization/get_builder_ids.dart';
 import '../../../../data/models/register_data_model.dart';
 import '../../../../data/services/auth_service.dart';
 import '../../../../routes/app_pages.dart';
+import '../../../../routes/go_to_login.dart';
 
 class RegisterController extends GetxController {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
@@ -15,7 +16,7 @@ class RegisterController extends GetxController {
   final FocusNode nameFocusNode = FocusNode();
   final FocusNode emailFocusNode = FocusNode();
   final FocusNode passwordFocusNode = FocusNode();
-  bool rememberMe = false;
+  bool rememberMe = true;
   bool acceptedTerms = false;
   bool showTermsError = false;
   bool isLoading = false;
@@ -36,6 +37,12 @@ class RegisterController extends GetxController {
 
   @override
   void onClose() {
+    nameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    nameFocusNode.dispose();
+    emailFocusNode.dispose();
+    passwordFocusNode.dispose();
     super.onClose();
   }
 
@@ -62,10 +69,11 @@ class RegisterController extends GetxController {
       authService
           .register(
             registerData: RegisterDataModel(
-              email: emailController.text,
-              fullName: nameController.text,
+              email: emailController.text.trim(),
+              fullName: nameController.text.trim(),
               password: passwordController.text,
             ),
+            rememberMe: rememberMe,
           )
           .then((value) {
             isLoading = false;
@@ -78,5 +86,5 @@ class RegisterController extends GetxController {
 
   void navigateToPrivacyPolicy() => Get.toNamed(Routes.PRIVACY_POLICY);
 
-  void navigateToSignIn() => Get.offNamedUntil(Routes.LOGIN, (route) => false);
+  void navigateToSignIn() => goToLogin();
 }

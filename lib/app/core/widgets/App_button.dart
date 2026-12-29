@@ -101,7 +101,6 @@ class AppButton extends StatelessWidget {
                         AppTextStyles.englishBold14.copyWith(
                           color: textColor ?? AppColors.whiteText,
                         ),
-                    textDirection: TextDirection.rtl,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                   ),

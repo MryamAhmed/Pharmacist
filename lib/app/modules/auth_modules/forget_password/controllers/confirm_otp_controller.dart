@@ -18,6 +18,7 @@ class ConfirmOtpController extends GetxController {
   final TextEditingController otpController = TextEditingController();
 
   bool isLoading = false;
+  bool isResending = false;
   String? email = Get.arguments;
 
   int secondsRemaining = 60;
@@ -44,6 +45,7 @@ class ConfirmOtpController extends GetxController {
   }
 
   void submit() async {
+    if (isLoading) return;
     if (otpController.text.length < 6) return;
     if (email == null) return;
 
@@ -57,6 +59,12 @@ class ConfirmOtpController extends GetxController {
       );
       if (result.success) {
         Get.offAllNamed(Routes.RESET_PASSWORD, arguments: email);
+      } else {
+        showCustomSnackBar(
+          title: result.message.isEmpty
+              ? LocalKeys.kSomethingWentWrong.tr
+              : result.message,
+        );
       }
     } catch (e) {
       log(e.toString());
@@ -72,7 +80,8 @@ class ConfirmOtpController extends GetxController {
   }
 
   void resend() async {
-    if (email == null) return;
+    if (email == null || isResending) return;
+    isResending = true;
     try {
       final result = await forgetPasswordProvider.forgotPassword(email: email!);
       if (result.success) {
@@ -86,6 +95,8 @@ class ConfirmOtpController extends GetxController {
       } else {
         showCustomSnackBar(title: LocalKeys.kSomethingWentWrong.tr);
       }
+    } finally {
+      isResending = false;
     }
   }
 

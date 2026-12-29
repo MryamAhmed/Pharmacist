@@ -29,19 +29,23 @@ class ForgetPasswordController extends GetxController {
 
   @override
   void onClose() {
+    emailController.dispose();
+    emailFocusNode.dispose();
     super.onClose();
   }
 
   void submit() async {
+    if (isLoading) return;
     if (formKey.currentState!.validate()) {
       try {
         isLoading = true;
         update([GetBuilderIDs.forgetPasswordButton]);
+        final email = emailController.text.trim();
         final result = await forgetPasswordProvider.forgotPassword(
-          email: emailController.text,
+          email: email,
         );
         if (result.success) {
-          Get.toNamed(Routes.CONFIRM_OTP, arguments: emailController.text);
+          Get.toNamed(Routes.CONFIRM_OTP, arguments: email);
         } else {
           showCustomSnackBar(title: result.message);
         }

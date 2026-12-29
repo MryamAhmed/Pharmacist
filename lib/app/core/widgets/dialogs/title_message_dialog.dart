@@ -7,7 +7,7 @@ import '../../../../gen/assets.gen.dart';
 import '../../values/app_text_style.dart';
 import '../../values/app_values.dart';
 import '../../values/localization/local_keys.dart';
-import '../app_button.dart';
+import '../App_button.dart';
 import '../app_text.dart';
 
 class TitleMessageDialog extends StatelessWidget {

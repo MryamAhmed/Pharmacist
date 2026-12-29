@@ -81,6 +81,8 @@ class CompleteUserDateController extends GetxController {
   }
 
   void goBackStep() {
+    // Leaving the step while it saves would advance from the wrong one.
+    if (isNextLoading) return;
     if (currentStep > 0) {
       currentStep--;
       update([GetBuilderIDs.completeUserDateHorizontalStepper]);
@@ -88,6 +90,7 @@ class CompleteUserDateController extends GetxController {
   }
 
   void skip() {
+    if (isNextLoading) return;
     finishForm();
   }
 

@@ -9,6 +9,7 @@ import '../../../../../gen/assets.gen.dart';
 import '../../../../core/values/app_text_style.dart';
 import '../../../../core/values/app_values.dart';
 import '../../../../core/values/localization/local_keys.dart';
+import '../../../../core/widgets/app_error_widget.dart';
 import '../../../../core/widgets/app_loading_widget.dart';
 import '../../../../core/widgets/app_text.dart';
 import '../../../../core/widgets/chip_widget.dart';
@@ -106,7 +107,17 @@ class JobSearchView extends GetView<JobSearchController> {
               return RefreshIndicator(
                 onRefresh: () => controller.getJobs(showLoader: false),
                 color: AppColors.primaryColor,
-                child: jobs.isEmpty
+                child: jobs.isEmpty && controller.loadFailed
+                    ? ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: [
+                          SizedBox(
+                            height: 400.h,
+                            child: AppErrorWidget(onRetry: controller.getJobs),
+                          ),
+                        ],
+                      )
+                    : jobs.isEmpty
                     // Scrollable so pull-to-refresh also works when empty.
                     ? ListView(
                         physics: const AlwaysScrollableScrollPhysics(),

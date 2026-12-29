@@ -24,7 +24,9 @@ class FormDropdown<T> extends FormField<T> {
              children: [
                AppCustomDropDown<T>(
                  items: items,
-                 value: field.value,
+                 // A value missing from the list (list reloading or replaced)
+                 // would trip DropdownButton's assert.
+                 value: items.contains(field.value) ? field.value : null,
                  hint: hint,
                  itemLabel: itemLabel,
                  onChanged: (value) {
@@ -49,4 +51,19 @@ class FormDropdown<T> extends FormField<T> {
            );
          },
        );
+
+  @override
+  FormFieldState<T> createState() => _FormDropdownState<T>();
+}
+
+class _FormDropdownState<T> extends FormFieldState<T> {
+  /// FormField reads `initialValue` only once; follow later changes so a
+  /// selection the controller cleared is cleared here too.
+  @override
+  void didUpdateWidget(FormField<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialValue != oldWidget.initialValue) {
+      setValue(widget.initialValue);
+    }
+  }
 }

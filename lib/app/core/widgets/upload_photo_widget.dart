@@ -83,7 +83,12 @@ class UploadPhotoWidget extends StatelessWidget {
                       }
                     },
                     child: ClipOval(
-                      child: Image.file(File(file!.path!), fit: BoxFit.cover),
+                      child: Image.file(
+                        File(file!.path!),
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Icon(Icons.broken_image_outlined),
+                      ),
                     ),
                   ),
                 ),

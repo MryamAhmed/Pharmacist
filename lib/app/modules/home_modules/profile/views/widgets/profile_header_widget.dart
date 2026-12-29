@@ -70,7 +70,20 @@ class ProfileHeaderWidget extends GetView<ProfileController> {
                     text: controller.authService.userName ?? "",
                     style: AppTextStyles.englishMedium16White,
                   ),
-                  const RatingWidget(interactive: false, rating: 4, size: 14),
+                  const Gap(4),
+                  // Version 1 has no ratings yet, so every star is empty.
+                  // Version 2 will pass the rating from the API.
+                  RatingWidget(
+                    interactive: false,
+                    rating: 0,
+                    // The default unfilled star is solid pale yellow, which
+                    // reads as a full rating on this dark header.
+                    unfilledWidget: Icon(
+                      Icons.star_outline_rounded,
+                      color: AppColors.whiteText,
+                      size: 18.spMin,
+                    ),
+                  ),
                 ],
               ),
             ),

@@ -14,26 +14,44 @@ class NotificationsController extends GetxController {
   List<NotificationModel> notifications = [];
   bool isLoading = false;
 
+  /// Set when the last request failed, so a failure never looks like
+  /// "no notifications".
+  String? errorMessage;
+
   @override
   void onInit() {
     super.onInit();
     getNotifications();
   }
 
-  Future<void> getNotifications() async {
-    isLoading = true;
-    update([GetBuilderIDs.notificationsList]);
+  /// [showLoader] is false for pull-to-refresh, which has its own indicator.
+  Future<void> getNotifications({bool showLoader = true}) async {
+    if (showLoader) {
+      isLoading = true;
+      update([GetBuilderIDs.notificationsList]);
+    }
     try {
       final result = await notificationsProvider.getNotifications();
-      notifications = result.data?.data ?? [];
+      if (result.data == null && !result.success) {
+        _onLoadFailed(ApiException.fromBody({'message': result.message}));
+      } else {
+        notifications = result.data?.data ?? [];
+        errorMessage = null;
+      }
     } catch (e) {
       log(e.toString());
-      if (e is ApiException) {
-        showCustomSnackBar(title: e.message, isError: true);
-      }
+      _onLoadFailed(e);
     } finally {
       isLoading = false;
       update([GetBuilderIDs.notificationsList]);
+    }
+  }
+
+  void _onLoadFailed(Object error) {
+    errorMessage = ApiException.messageOf(error);
+    // With a list on screen there is no error view, so use a snackbar.
+    if (notifications.isNotEmpty) {
+      showCustomSnackBar(title: errorMessage!, isError: true);
     }
   }
 }

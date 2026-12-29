@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:get/get.dart';
 import 'package:job_finder/app/data/models/experience_request_model.dart';
 
@@ -16,7 +14,6 @@ class JobExperienceProvider extends AppProvider {
     final data = ExperienceRequestModel.workExperienceListToJson(
       experiencesList,
     );
-    log(data.toString());
     Response<dynamic>? result;
     do {
       result = await handleNetworkError(
@@ -28,8 +25,7 @@ class JobExperienceProvider extends AppProvider {
       throw ApiException(LocalKeys.kSomethingWentWrong.tr);
     }
     if (!result.isOk) {
-      final message = result.body["message"];
-      throw ApiException(message);
+      throw ApiException.fromBody(result.body);
     }
 
     return ApiResponse.fromJson(result.body, null);

@@ -16,6 +16,9 @@ class AppScaffold extends StatelessWidget {
   final bool showAppBar;
   final String? appBarTitle;
   final double? appBarHeight;
+
+  /// Replaces the default pop of the app bar's back button.
+  final VoidCallback? onBack;
   const AppScaffold({
     super.key,
     this.appBar,
@@ -26,6 +29,7 @@ class AppScaffold extends StatelessWidget {
     this.showAppBar = false,
     this.appBarTitle,
     this.appBarHeight,
+    this.onBack,
   });
 
   @override
@@ -48,9 +52,7 @@ class AppScaffold extends StatelessWidget {
                   leading: Padding(
                     padding: const EdgeInsets.all(AppPadding.p4),
                     child: InkWell(
-                      onTap: () {
-                        Get.back();
-                      },
+                      onTap: onBack ?? () => Get.back(),
                       child: Assets.images.icons.back.svg(
                         height: 40.spMin,
                         width: 40.spMin,

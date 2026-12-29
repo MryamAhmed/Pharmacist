@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
+import 'package:job_finder/app/core/values/app_colors.dart';
 import 'package:job_finder/app/core/values/app_values.dart';
 import 'package:job_finder/app/core/values/localization/get_builder_ids.dart';
+import 'package:job_finder/app/core/widgets/app_error_widget.dart';
 import 'package:job_finder/app/core/widgets/app_loading_widget.dart';
 import 'package:job_finder/app/core/widgets/job_card_widget.dart';
 import 'package:job_finder/app/modules/home_modules/home/views/widgets/complete_data_progress_widget.dart';
@@ -19,7 +21,11 @@ class HomeView extends GetView<HomeController> {
   const HomeView({Key? key}) : super(key: key);
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
+    return RefreshIndicator(
+      onRefresh: controller.refreshData,
+      color: AppColors.primaryColor,
+      child: SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       child: Column(
         children: [
           Row(
@@ -54,9 +60,10 @@ class HomeView extends GetView<HomeController> {
           GetBuilder<AuthService>(
             id: GetBuilderIDs.profileCompletion,
             builder: (authService) {
-              final int percentage =
-                  authService.profileDetailsModel?.completionPercentage ?? 0;
-              if (percentage >= 100) return const Gap(24);
+              // Nothing to say about completion until the profile is loaded.
+              final int? percentage =
+                  authService.profileDetailsModel?.completionPercentage;
+              if (percentage == null || percentage >= 100) return const Gap(24);
               return const Column(
                 children: [
                   Gap(24),
@@ -70,6 +77,9 @@ class HomeView extends GetView<HomeController> {
             id: GetBuilderIDs.recentJobs,
             builder: (controller) => controller.isLoadingJobs
                 ? const AppLoadingWidget()
+                : controller.loadFailed &&
+                      (controller.jobsList?.data?.isEmpty ?? true)
+                ? AppErrorWidget(onRetry: controller.getJobs)
                 : controller.jobsList?.data?.isEmpty ?? true
                 ? Center(
                     child: AppText(
@@ -128,6 +138,7 @@ class HomeView extends GetView<HomeController> {
                   ),
           ),
         ],
+      ),
       ),
     );
   }

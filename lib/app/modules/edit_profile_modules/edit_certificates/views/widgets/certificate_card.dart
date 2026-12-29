@@ -23,6 +23,13 @@ class CertificateCard extends StatelessWidget {
   final CertificateModel certificate;
   final File? certificateFile;
   final VoidCallback onDeleteFile;
+
+  /// The certificate's own name; the decoded copy has a generated one.
+  String get _fileName {
+    final extension = certificateFile!.path.split('.').last;
+    return "${certificate.name ?? ''}.$extension";
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -70,6 +77,8 @@ class CertificateCard extends StatelessWidget {
               ),
             ],
           ),
+          // Nothing to describe when the file could not be decoded.
+          if (certificateFile != null) ...[
           const Gap(12),
           Container(
             padding: const EdgeInsets.all(AppPadding.p16),
@@ -90,17 +99,14 @@ class CertificateCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       AppText(
-                        text:
-                            certificateFile?.path.split('/').last ?? "unknown",
+                        text: _fileName,
                         style: AppTextStyles.englishSemiBold12,
                       ),
                       const Gap(4),
                       AppText(
-                        text: certificateFile != null
-                            ? UploadFilesUtils.formatFileSize(
-                                certificateFile!.lengthSync(),
-                              )
-                            : "0 KB",
+                        text: UploadFilesUtils.formatFileSize(
+                          certificateFile!.lengthSync(),
+                        ),
                         style: AppTextStyles.englishRegular12LabelBlackColor,
                       ),
                     ],
@@ -109,6 +115,7 @@ class CertificateCard extends StatelessWidget {
               ],
             ),
           ),
+          ],
         ],
       ),
     );

@@ -28,6 +28,8 @@ class ProfileController extends GetxController {
     if (doctorProfileModel != null) {
       // Already loaded at app start / by Home: no request, no loader.
       getProfileImage();
+      // Out of date after a failed refresh: try again.
+      if (authService.profileLoadFailed) getProfileData();
     } else {
       getProfileData();
     }
@@ -77,18 +79,34 @@ class ProfileController extends GetxController {
   Future<void> getProfileImage() async {
     final String? source = doctorProfileModel?.doctor?.profilePicture;
     if (source == null || source.isEmpty) {
-      if (profilePhoto != null) {
-        profilePhoto = null;
-        _loadedPhotoSource = null;
-        update([GetBuilderIDs.profilePhoto]);
-      }
+      _loadedPhotoSource = null;
+      _showPhoto(null);
       return;
     }
     // Decoding the base64 picture is costly: skip when it did not change.
     if (source == _loadedPhotoSource) return;
     _loadedPhotoSource = source;
-    profilePhoto = await UploadFilesUtils.base64ToFile(source);
+    final file = await UploadFilesUtils.base64ToFile(source);
+    // The picture changed again, or the screen is gone, while decoding.
+    if (isClosed || source != _loadedPhotoSource) {
+      await UploadFilesUtils.deleteTempFile(file);
+      return;
+    }
+    _showPhoto(file);
+  }
+
+  void _showPhoto(File? file) {
+    if (file == null && profilePhoto == null) return;
+    final previous = profilePhoto;
+    profilePhoto = file;
     update([GetBuilderIDs.profilePhoto]);
+    UploadFilesUtils.deleteTempFile(previous);
+  }
+
+  @override
+  void onClose() {
+    UploadFilesUtils.deleteTempFile(profilePhoto);
+    super.onClose();
   }
 
   void onTapProfilePhoto() {

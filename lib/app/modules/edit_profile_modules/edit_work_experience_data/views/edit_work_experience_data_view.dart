@@ -12,6 +12,9 @@ import '../../../../core/values/localization/local_keys.dart';
 import '../../../../core/widgets/App_button.dart';
 import '../../../../core/widgets/app_scaffold.dart';
 import '../../../../core/widgets/app_text.dart';
+import '../../../../core/widgets/app_error_widget.dart';
+import '../../shared/profile_editor.dart';
+import '../../../../core/widgets/app_loading_widget.dart';
 import '../controllers/edit_work_experience_data_controller.dart';
 
 class EditWorkExperienceDataView
@@ -19,7 +22,10 @@ class EditWorkExperienceDataView
   const EditWorkExperienceDataView({Key? key}) : super(key: key);
   @override
   Widget build(BuildContext context) {
-    return AppScaffold(
+    return LeaveGuard(
+      onLeave: controller.requestLeave,
+      child: AppScaffold(
+      onBack: controller.requestLeave,
       showAppBar: true,
       appBarTitle: LocalKeys.kWorkExperience.tr,
       bottomNavigationBar: GetBuilder<EditWorkExperienceDataController>(
@@ -28,12 +34,19 @@ class EditWorkExperienceDataView
           return AppButton(
             text: LocalKeys.kSave.tr,
             onPressed: controller.onTapSave,
-            isLoading: controller.isSaveLoading,
+            isLoading: controller.isSaving,
+            isDisabled: controller.isInitializing || controller.loadFailed,
             backgroundColor: AppColors.primaryColor,
           );
         },
       ),
-      body: SingleChildScrollView(
+      body: GetBuilder<EditWorkExperienceDataController>(
+        id: GetBuilderIDs.editScreenInit,
+        builder: (_) => controller.isInitializing
+            ? const AppLoadingWidget()
+            : controller.loadFailed
+            ? AppErrorWidget(onRetry: controller.initEditor)
+            : SingleChildScrollView(
         child: Form(
           key: controller.formKey,
           child: GetBuilder<EditWorkExperienceDataController>(
@@ -75,6 +88,8 @@ class EditWorkExperienceDataView
             },
           ),
         ),
+      ),
+      ),
       ),
     );
   }

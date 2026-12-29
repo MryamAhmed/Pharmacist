@@ -8,6 +8,7 @@ import 'package:job_finder/app/modules/job_details/controllers/job_details_contr
 import '../../../../core/helpers/string_validators.dart';
 import '../../../../core/values/app_colors.dart';
 import '../../../../core/values/app_values.dart';
+import '../../../../core/values/localization/get_builder_ids.dart';
 import '../../../../core/values/localization/local_keys.dart';
 import '../../../../core/widgets/App_button.dart';
 
@@ -43,14 +44,18 @@ class ApplyJobBottomSheet extends GetView<JobDetailsController> {
               fillColor: AppColors.whiteText,
               maxLines: 6,
               validator: (value) {
-                return StringValidators.validateEmpty(value);
+                return StringValidators.validateEmpty(value?.trim());
               },
             ),
             const Gap(16),
-            AppButton(
-              text: LocalKeys.kApply.tr,
-              onPressed: controller.sendApplyForJob,
-              backgroundColor: AppColors.primaryColor,
+            GetBuilder<JobDetailsController>(
+              id: GetBuilderIDs.applyButton,
+              builder: (controller) => AppButton(
+                text: LocalKeys.kApply.tr,
+                onPressed: controller.sendApplyForJob,
+                isLoading: controller.isLoadingApply,
+                backgroundColor: AppColors.primaryColor,
+              ),
             ),
           ],
         ),

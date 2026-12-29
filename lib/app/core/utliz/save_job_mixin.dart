@@ -15,6 +15,18 @@ import 'custom_snackbar.dart';
 class SavedJobsSync {
   SavedJobsSync._();
 
+  /// Save / unsave requests still running: job id -> the requested state.
+  /// Until one finishes, a value fetched from the server must not replace it.
+  static final Map<String, bool> pending = {};
+
+  /// Re-applies the running toggles to a freshly fetched list.
+  static void applyPending(PharmacyJobsList? list) {
+    for (final j in list?.data ?? <PharmacyJobModel>[]) {
+      final saved = pending[j.id];
+      if (saved != null) j.isSaved = saved;
+    }
+  }
+
   /// Copies the new saved state to the Home and Search lists.
   static void mirrorToJobLists(String id, bool saved) {
     void mirror(PharmacyJobsList? list) {
@@ -54,12 +66,12 @@ class SavedJobsSync {
 mixin SaveJobMixin on GetxController {
   JobsProvider get jobsProvider;
 
-  final Set<String> _savingJobIds = {};
-
   Future<void> toggleSaveJob(PharmacyJobModel job) async {
     final id = job.id;
-    if (id == null || !_savingJobIds.add(id)) return; // ignore double taps
+    // Ignore double taps, also across screens.
+    if (id == null || SavedJobsSync.pending.containsKey(id)) return;
     final wasSaved = job.isSaved ?? false;
+    SavedJobsSync.pending[id] = !wasSaved;
 
     SavedJobsSync.mirrorToJobLists(id, !wasSaved);
     try {
@@ -80,7 +92,7 @@ mixin SaveJobMixin on GetxController {
         isError: true,
       );
     } finally {
-      _savingJobIds.remove(id);
+      SavedJobsSync.pending.remove(id);
     }
   }
 }

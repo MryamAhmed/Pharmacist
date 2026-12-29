@@ -27,8 +27,12 @@ class $AssetsImagesGen {
   /// File path: assets/images/logo.png
   AssetGenImage get logo => const AssetGenImage('assets/images/logo.png');
 
+  /// File path: assets/images/notification_logo.png
+  AssetGenImage get notificationLogo =>
+      const AssetGenImage('assets/images/notification_logo.png');
+
   /// List of all assets
-  List<AssetGenImage> get values => [logo];
+  List<AssetGenImage> get values => [logo, notificationLogo];
 }
 
 class $AssetsImagesBackgroundsGen {

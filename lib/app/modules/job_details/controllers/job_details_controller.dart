@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:job_finder/app/core/exceptions/api_exception.dart';
+import 'package:job_finder/app/core/utliz/close_route.dart';
 import 'package:job_finder/app/core/utliz/custom_snackbar.dart';
 import 'package:job_finder/app/core/utliz/save_job_mixin.dart';
 import 'package:job_finder/app/core/values/localization/local_keys.dart';
@@ -25,7 +26,10 @@ class JobDetailsController extends GetxController {
   bool isLoadingApply = false;
   int currentDetails = 0;
   bool isSaved = false;
-  bool _isSaving = false;
+  int _toggleCount = 0;
+
+  /// Set when the details could not be loaded.
+  String? errorMessage;
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final TextEditingController notesController = TextEditingController();
   final FocusNode notesFocusNode = FocusNode();
@@ -39,22 +43,29 @@ class JobDetailsController extends GetxController {
   }
 
   Future<void> getJobDetails() async {
+    final togglesBefore = _toggleCount;
     try {
       getDetailsIsLoading = true;
+      errorMessage = null;
       update([GetBuilderIDs.jobDetailsView]);
       final result = await jobDetailsProvider.getJobDetails(id: jobId!);
       if (result.data != null) {
         jobDetailsResponseModel = result.data;
-        final fromServer = result.data?.job?.isSaved;
-        if (fromServer != null) isSaved = fromServer;
+        // Do not overwrite a save / unsave that is running or happened while
+        // the details were loading.
+        final fromServer = togglesBefore == _toggleCount
+            ? result.data?.job?.isSaved
+            : null;
+        isSaved = SavedJobsSync.pending[jobId] ?? fromServer ?? isSaved;
       } else {
-        showCustomSnackBar(title: result.message);
+        errorMessage = ApiException.fromBody({'message': result.message}).message;
       }
     } catch (e) {
       log(e.toString());
+      errorMessage = ApiException.messageOf(e);
     } finally {
       getDetailsIsLoading = false;
-      update([GetBuilderIDs.jobDetailsView]);
+      update([GetBuilderIDs.jobDetailsView, GetBuilderIDs.jobSaveButton]);
     }
   }
 
@@ -73,41 +84,45 @@ class JobDetailsController extends GetxController {
     update([GetBuilderIDs.currentDetailsType]);
   }
 
+  /// Applying is only possible once the job is on screen.
+  bool get canApply => jobDetailsResponseModel?.job != null;
+
   void onApplyToJob() {
+    if (!canApply) return;
     Get.bottomSheet(const ApplyJobBottomSheet());
   }
 
   Future<void> sendApplyForJob() async {
-    if (isLoadingApply || jobId == null) return;
+    if (isLoadingApply || jobId == null || !canApply) return;
+    if (!(formKey.currentState?.validate() ?? false)) return;
     try {
       isLoadingApply = true;
-      update();
+      update([GetBuilderIDs.applyButton]);
       final result = await jobDetailsProvider.applyForJob(
         jobId: jobId!,
-        notes: notesController.text.trim().isEmpty
-            ? null
-            : notesController.text,
+        notes: notesController.text.trim(),
       );
       if (result.success) {
+        // Close the sheet first, so the application cannot be sent twice.
+        if (!isClosed && (Get.isBottomSheetOpen ?? false)) closeRoute();
         Get.dialog(
           SuccessDialog(
             title: LocalKeys.kApplied.tr,
             message: LocalKeys.kApplicationSent.tr,
             imagePath: Assets.images.icons.appliedImage.path,
-            callAfter2Seconds: () => Get.back(),
           ),
         );
       } else {
-        showCustomSnackBar(title: result.message);
+        showCustomSnackBar(
+          title: ApiException.fromBody({'message': result.message}).message,
+        );
       }
     } catch (e) {
       log(e.toString());
-      if (e is ApiException) {
-        showCustomSnackBar(title: e.message);
-      }
+      showCustomSnackBar(title: ApiException.messageOf(e));
     } finally {
       isLoadingApply = false;
-      update();
+      update([GetBuilderIDs.applyButton]);
     }
   }
 
@@ -115,9 +130,10 @@ class JobDetailsController extends GetxController {
   /// if the request fails. Other screens' lists are kept in sync.
   Future<void> toggleSave() async {
     final id = jobId;
-    if (id == null || _isSaving) return;
-    _isSaving = true;
+    if (id == null || SavedJobsSync.pending.containsKey(id)) return;
     final wasSaved = isSaved;
+    SavedJobsSync.pending[id] = !wasSaved;
+    _toggleCount++;
     _setSaved(id, !wasSaved);
     try {
       final result = wasSaved
@@ -138,7 +154,7 @@ class JobDetailsController extends GetxController {
         isError: true,
       );
     } finally {
-      _isSaving = false;
+      SavedJobsSync.pending.remove(id);
     }
   }
 

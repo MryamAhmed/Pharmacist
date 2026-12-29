@@ -13,19 +13,27 @@ import '../../../../core/values/localization/get_builder_ids.dart';
 import '../../../../core/widgets/App_button.dart';
 import '../../../../core/widgets/app_textfield.dart';
 import '../../../../core/widgets/upload_file_widget.dart';
+import '../../shared/profile_editor.dart';
 import '../controllers/edit_certificates_controller.dart';
 
 class AddCertificateView extends GetView<EditCertificatesController> {
   const AddCertificateView({Key? key}) : super(key: key);
   @override
   Widget build(BuildContext context) {
-    return AppScaffold(
+    return LeaveGuard(
+      onLeave: controller.requestLeaveDraft,
+      child: AppScaffold(
+      onBack: controller.requestLeaveDraft,
       showAppBar: true,
       appBarTitle: LocalKeys.kAddCertificate.tr,
-      bottomNavigationBar: AppButton(
-        text: LocalKeys.kAdd.tr,
-        onPressed: controller.addCertificate,
-        backgroundColor: AppColors.primaryColor,
+      bottomNavigationBar: GetBuilder<EditCertificatesController>(
+        id: GetBuilderIDs.newCertificateFile,
+        builder: (controller) => AppButton(
+          text: LocalKeys.kAdd.tr,
+          onPressed: controller.addCertificate,
+          isLoading: controller.isAddingCertificate,
+          backgroundColor: AppColors.primaryColor,
+        ),
       ),
       body: Form(
         key: controller.formKey,
@@ -77,6 +85,7 @@ class AddCertificateView extends GetView<EditCertificatesController> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

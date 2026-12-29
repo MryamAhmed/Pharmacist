@@ -44,8 +44,8 @@ class JobFilterState {
   /// Request body: only the filters that are set.
   JobFilterRequest toRequest() => JobFilterRequest(
     cityId: city?.id,
-    minHourRate: salary?.start.toInt(),
-    maxHourRate: salary?.end.toInt(),
+    minHourRate: salary?.start.round(),
+    maxHourRate: salary?.end.round(),
     jobType: jobTypes.isEmpty ? null : jobTypes.map((e) => e.id ?? 0).toList(),
     workplaceType: workPlaces.isEmpty
         ? null
@@ -76,7 +76,7 @@ class JobFilterState {
       ),
     if (salary != null)
       ActiveFilter(
-        label: '${salary!.start.round()}K - ${salary!.end.round()}K',
+        label: '${salary!.start.round()} - ${salary!.end.round()}',
         remove: (s) => s.salary = null,
       ),
     if (experience != null)

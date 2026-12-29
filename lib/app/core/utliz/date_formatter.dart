@@ -99,14 +99,23 @@ class DateFormatter {
     }
 
     if (difference.inMinutes < 60) {
-      return "${difference.inMinutes} ${LocalKeys.kMinsAgo.tr}";
+      final unit = difference.inMinutes == 1
+          ? LocalKeys.kMinAgo
+          : LocalKeys.kMinsAgo;
+      return "${difference.inMinutes} ${unit.tr}";
     }
 
     if (difference.inHours < 24) {
-      return "${difference.inHours} ${LocalKeys.kHoursAgo.tr}";
+      final unit = difference.inHours == 1
+          ? LocalKeys.kHourAgo
+          : LocalKeys.kHoursAgo;
+      return "${difference.inHours} ${unit.tr}";
     }
 
-    return DateFormatter.formatDateTodMMMM(dateTime);
+    final dayAndMonth = DateFormatter.formatDateTodMMMM(dateTime);
+    return dateTime.year == now.year
+        ? dayAndMonth
+        : "$dayAndMonth ${dateTime.year}";
   }
 
   static String getYear(String? dateString) {

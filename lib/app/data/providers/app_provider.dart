@@ -17,8 +17,6 @@ import '../services/secure_storage_service.dart';
 class AppProvider extends GetConnect {
   final RxBool _isNoInternet = false.obs;
   final RxBool _retryForExpiredToken = false.obs;
-  final RxBool isDialogOpen = false.obs;
-  final RxBool _isUserUnauthorized = false.obs;
   InternetConnectivityService internetConnectivityService =
       Get.find<InternetConnectivityService>();
   final SecureStorageService secureStorageService =
@@ -41,15 +39,9 @@ class AppProvider extends GetConnect {
       // Registered after updateHeaders so the logged headers are the final ones.
       httpClient.addRequestModifier<dynamic>(logRequest);
     }
-    ever(_isNoInternet, networkStatusChanged);
-    ever(_isUserUnauthorized, handleUnauthorizedUser);
   }
 
-  void handleUnauthorizedUser(bool value) {
-    if (value) {
-      Get.find<AuthService>().logout();
-    }
-  }
+  void handleUnauthorizedUser() => Get.find<AuthService>().logout();
 
   FutureOr<Request<dynamic>> updateHeaders(Request<dynamic> request) async {
     request.headers[AppConstants.acceptHeader] = AppConstants.applicationJson;
@@ -78,9 +70,9 @@ class AppProvider extends GetConnect {
     String body;
     final files = request.files;
     if (files != null) {
+      final fields = redact(Map.fromEntries(files.fields));
       body =
-          'multipart/form-data -> fields: '
-          '${files.fields.map((e) => '${e.key}=${e.value}').toList()}, '
+          'multipart/form-data -> fields: $fields, '
           'files: ${files.files.map((e) => '${e.key}=${e.value.filename}').toList()}';
     } else {
       final bytes = await request.bodyBytes.toBytes();
@@ -92,7 +84,7 @@ class AppProvider extends GetConnect {
     }
     log(
       '===============API Request======================\n'
-      '${request.method} ${request.url}\n'
+      '${request.method} ${redactUrl(request.url)}\n'
       'Headers: ${_prettyJson(request.headers)}\n'
       'Body: $body',
     );
@@ -101,7 +93,7 @@ class AppProvider extends GetConnect {
 
   String _prettyJson(Object? data) {
     try {
-      final decoded = data is String ? jsonDecode(data) : data;
+      final decoded = redact(data is String ? jsonDecode(data) : data);
       return const JsonEncoder.withIndent(
         '  ',
         _toEncodable,
@@ -111,19 +103,33 @@ class AppProvider extends GetConnect {
     }
   }
 
-  static Object? _toEncodable(Object? value) => value.toString();
+  static const String _redacted = '***';
+  static final RegExp _secretKey = RegExp(
+    'password|token|authorization|otp',
+    caseSensitive: false,
+  );
 
-  void networkStatusChanged(bool networkUnAvailable) {
-    if (networkUnAvailable == true) {
-      isDialogOpen.value = true;
-      internetConnectivityService.showNoInternetDialog();
-    } else {
-      if (Get.isDialogOpen != null && Get.isDialogOpen! && isDialogOpen.value) {
-        isDialogOpen.value = false;
-        Get.back(); // Closes the Network Dialog
-      }
+  /// A copy of [data] with passwords, tokens and codes masked, for the logs.
+  static Object? redact(Object? data) {
+    if (data is Map) {
+      return {
+        for (final entry in data.entries)
+          entry.key.toString(): _secretKey.hasMatch(entry.key.toString())
+              ? _redacted
+              : redact(entry.value),
+      };
     }
+    if (data is List) return data.map(redact).toList();
+    return data;
   }
+
+  static String redactUrl(Uri? url) {
+    if (url == null || !url.hasQuery) return url.toString();
+    final query = redact(url.queryParameters) as Map<String, Object?>;
+    return url.replace(queryParameters: query).toString();
+  }
+
+  static Object? _toEncodable(Object? value) => value.toString();
 
   Future<Response<dynamic>?> handleNetworkError(
     Future<Response<dynamic>> response,
@@ -140,12 +146,12 @@ class AppProvider extends GetConnect {
             "======================Unauthorized User==========================",
           );
         }
-        _isUserUnauthorized.value = true;
+        handleUnauthorizedUser();
       }
       if (kDebugMode) {
         log(
           "===============API Response======================\n"
-          "${result.request?.method} ${result.request?.url}\n"
+          "${result.request?.method} ${redactUrl(result.request?.url)}\n"
           "Request Headers: ${_prettyJson(result.request?.headers)}\n"
           "Status Code: ${result.statusCode}\n"
           "Response Headers: ${_prettyJson(result.headers)}\n"

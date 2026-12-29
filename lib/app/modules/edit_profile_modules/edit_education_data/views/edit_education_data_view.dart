@@ -17,13 +17,18 @@ import '../../../../core/widgets/app_text.dart';
 import '../../../../core/widgets/app_textfield.dart';
 import '../../../../data/models/lookup_response_model.dart';
 import '../../../../core/widgets/app_loading_widget.dart';
+import '../../../../core/widgets/app_error_widget.dart';
+import '../../shared/profile_editor.dart';
 import '../controllers/edit_education_data_controller.dart';
 
 class EditEducationDataView extends GetView<EditEducationDataController> {
   const EditEducationDataView({Key? key}) : super(key: key);
   @override
   Widget build(BuildContext context) {
-    return AppScaffold(
+    return LeaveGuard(
+      onLeave: controller.requestLeave,
+      child: AppScaffold(
+      onBack: controller.requestLeave,
       showAppBar: true,
       appBarTitle: LocalKeys.kEducation.tr,
       bottomNavigationBar: GetBuilder<EditEducationDataController>(
@@ -32,7 +37,11 @@ class EditEducationDataView extends GetView<EditEducationDataController> {
           return AppButton(
             text: LocalKeys.kSave.tr,
             onPressed: controller.onTapSave,
-            isLoading: controller.isSaveLoading,
+            isLoading: controller.isSaving,
+            isDisabled:
+                controller.isInitializing ||
+                controller.loadFailed ||
+                controller.isLoadingOptions,
             backgroundColor: AppColors.primaryColor,
           );
         },
@@ -42,6 +51,8 @@ class EditEducationDataView extends GetView<EditEducationDataController> {
         id: GetBuilderIDs.editScreenInit,
         builder: (controller) => controller.isInitializing
             ? const AppLoadingWidget()
+            : controller.loadFailed
+            ? AppErrorWidget(onRetry: controller.initEditor)
             : SingleChildScrollView(
         child: Form(
           key: controller.formKey,
@@ -75,6 +86,9 @@ class EditEducationDataView extends GetView<EditEducationDataController> {
               GetBuilder<EditEducationDataController>(
                 id: GetBuilderIDs.facultySelectButton,
                 builder: (c) {
+                  if (controller.facultiesFailed) {
+                    return AppErrorWidget(onRetry: controller.retryFaculties);
+                  }
                   return AppCustomDropDown<LookupResponseModel>(
                     items: controller.faculties?.data ?? [],
                     value: controller.selectedFaculty,
@@ -165,6 +179,7 @@ class EditEducationDataView extends GetView<EditEducationDataController> {
             ],
           ),
         ),
+      ),
       ),
       ),
     );

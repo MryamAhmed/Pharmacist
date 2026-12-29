@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
@@ -13,6 +13,7 @@ import '../../../../core/values/app_text_style.dart';
 import '../../../../core/values/localization/get_builder_ids.dart';
 import '../../../../core/values/localization/local_keys.dart';
 import '../../../../core/widgets/app_custom_drop_down.dart';
+import '../../../../core/widgets/app_error_widget.dart';
 import '../../../../core/widgets/app_text.dart';
 import '../../../../core/widgets/app_textfield.dart';
 import '../../../../core/widgets/range_slider_widget.dart';
@@ -32,6 +33,7 @@ class SetFilterView extends GetView<SetFilterController> {
           return AppButton(
             text: LocalKeys.kApply.tr,
             onPressed: controller.onApply,
+            isDisabled: controller.isLoadingLookups,
             isLoading: controller.isLoadingApply,
           );
         },
@@ -43,6 +45,13 @@ class SetFilterView extends GetView<SetFilterController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  onPressed: controller.onReset,
+                  child: Text(LocalKeys.kReset.tr),
+                ),
+              ),
               AppText(
                 text: LocalKeys.kCity.tr,
                 style: AppTextStyles.englishSemiBold12,
@@ -51,6 +60,9 @@ class SetFilterView extends GetView<SetFilterController> {
               GetBuilder<SetFilterController>(
                 id: GetBuilderIDs.selectCity,
                 builder: (context) {
+                  if (controller.citiesFailed) {
+                    return AppErrorWidget(onRetry: controller.getCities);
+                  }
                   return AppCustomDropDown<LookupResponseModel>(
                     items: controller.cities?.data ?? [],
                     value: controller.selectedCity,
@@ -82,7 +94,7 @@ class SetFilterView extends GetView<SetFilterController> {
                     values: controller.salaryRange,
                     min: 0,
                     max: 50,
-                    labelBuilder: (value) => "${value.round()}K",
+                    labelBuilder: (value) => "${value.round()}",
                     onChanged: controller.updateSalaryRange,
                   );
                 },
@@ -96,6 +108,9 @@ class SetFilterView extends GetView<SetFilterController> {
               GetBuilder<SetFilterController>(
                 id: GetBuilderIDs.jobTypeSelect,
                 builder: (context) {
+                  if (controller.jobTypesFailed) {
+                    return AppErrorWidget(onRetry: controller.getJobTypes);
+                  }
                   return JobTypeSelector<LookupResponseModel>(
                     items: controller.jobTypes?.data ?? [],
                     selectedTypes: controller.selectedJobTypes,
@@ -113,6 +128,9 @@ class SetFilterView extends GetView<SetFilterController> {
               GetBuilder<SetFilterController>(
                 id: GetBuilderIDs.workPlaceSelect,
                 builder: (context) {
+                  if (controller.workPlacesFailed) {
+                    return AppErrorWidget(onRetry: controller.getWorkPlaceTypes);
+                  }
                   return JobTypeSelector<LookupResponseModel>(
                     items: controller.workPlaces?.data ?? [],
                     selectedTypes: controller.selectedWorkPlaces,
@@ -130,6 +148,11 @@ class SetFilterView extends GetView<SetFilterController> {
               GetBuilder<SetFilterController>(
                 id: GetBuilderIDs.selectPositionLevel,
                 builder: (controller) {
+                  if (controller.positionLevelsFailed) {
+                    return AppErrorWidget(
+                      onRetry: controller.getPositionLevels,
+                    );
+                  }
                   return AppCustomDropDown<LookupResponseModel>(
                     items: controller.positionLevel?.data ?? [],
                     value: controller.selectedPositionLevel,

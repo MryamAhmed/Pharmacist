@@ -7,6 +7,7 @@ import 'package:job_finder/app/core/values/app_values.dart';
 import 'package:job_finder/app/core/values/localization/get_builder_ids.dart';
 import 'package:job_finder/app/core/values/localization/local_keys.dart';
 import 'package:job_finder/app/core/widgets/App_button.dart';
+import 'package:job_finder/app/core/widgets/app_error_widget.dart';
 import 'package:job_finder/app/core/widgets/app_loading_widget.dart';
 import 'package:job_finder/app/core/widgets/app_scaffold.dart';
 import 'package:job_finder/app/modules/job_details/views/about_company_widget.dart';
@@ -14,7 +15,6 @@ import 'package:job_finder/app/modules/job_details/views/about_job_widget.dart';
 import 'package:job_finder/app/modules/job_details/views/widgets/job_details_bottom_nav_bar.dart';
 import 'package:job_finder/app/modules/job_details/views/widgets/job_header_widget.dart';
 
-import '../../../core/widgets/app_text.dart';
 import '../controllers/job_details_controller.dart';
 
 class JobDetailsView extends GetView<JobDetailsController> {
@@ -32,11 +32,9 @@ class JobDetailsView extends GetView<JobDetailsController> {
             return controller.getDetailsIsLoading
                 ? const AppLoadingWidget()
                 : controller.jobDetailsResponseModel == null
-                ? Center(
-                    child: AppText(
-                      text: LocalKeys.kNoDataToShow.tr,
-                      style: AppTextStyles.englishRegular14,
-                    ),
+                ? AppErrorWidget(
+                    message: controller.errorMessage,
+                    onRetry: controller.getJobDetails,
                   )
                 : Column(
                     children: [

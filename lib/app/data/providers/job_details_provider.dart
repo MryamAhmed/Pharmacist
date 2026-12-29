@@ -23,8 +23,7 @@ class JobDetailsProvider extends AppProvider {
       throw ApiException(LocalKeys.kSomethingWentWrong.tr);
     }
     if (!result.isOk) {
-      final message = result.body["message"];
-      throw ApiException(message);
+      throw ApiException.fromBody(result.body);
     }
     return ApiResponse.fromJson(
       result.body,
@@ -48,8 +47,7 @@ class JobDetailsProvider extends AppProvider {
       throw ApiException(LocalKeys.kSomethingWentWrong.tr);
     }
     if (!result.isOk) {
-      final message = result.body["message"];
-      throw ApiException(message);
+      throw ApiException.fromBody(result.body);
     }
 
     return ApiResponse.fromJson(result.body, null);

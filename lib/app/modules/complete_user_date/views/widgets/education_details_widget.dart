@@ -12,6 +12,7 @@ import '../../../../core/values/app_constants.dart';
 import '../../../../core/values/app_text_style.dart';
 import '../../../../core/values/localization/get_builder_ids.dart';
 import '../../../../core/values/localization/local_keys.dart';
+import '../../../../core/widgets/app_error_widget.dart';
 import '../../../../core/widgets/app_text.dart';
 import '../../../../core/widgets/app_textfield.dart';
 import '../../../../data/models/lookup_response_model.dart';
@@ -37,6 +38,9 @@ class EducationDetailsWidget extends GetView<EducationDetailsController> {
         GetBuilder<EducationDetailsController>(
           id: GetBuilderIDs.universitySelectButton,
           builder: (c) {
+            if (controller.universitiesFailed) {
+              return AppErrorWidget(onRetry: controller.getUniversities);
+            }
             return FormDropdown<LookupResponseModel>(
               items: controller.universities?.data ?? [],
               initialValue: controller.selectedUniversity,
@@ -57,7 +61,15 @@ class EducationDetailsWidget extends GetView<EducationDetailsController> {
         GetBuilder<EducationDetailsController>(
           id: GetBuilderIDs.facultySelectButton,
           builder: (c) {
+            if (controller.facultiesFailed) {
+              return AppErrorWidget(
+                onRetry: () => controller.getFaculties(
+                  controller.selectedUniversity!.id!,
+                ),
+              );
+            }
             return FormDropdown<LookupResponseModel>(
+              key: ValueKey(controller.selectedUniversity?.id),
               items: controller.faculties?.data ?? [],
               initialValue: controller.selectedFaculty,
               onChanged: (LookupResponseModel? value) {
@@ -93,6 +105,9 @@ class EducationDetailsWidget extends GetView<EducationDetailsController> {
         GetBuilder<EducationDetailsController>(
           id: GetBuilderIDs.lastDegreeSelectButton,
           builder: (c) {
+            if (controller.degreesFailed) {
+              return AppErrorWidget(onRetry: controller.getDegrees);
+            }
             return FormDropdown<LookupResponseModel>(
               items: controller.lastDegrees?.data ?? [],
               initialValue: controller.selectedLastDegree,
@@ -137,6 +152,9 @@ class EducationDetailsWidget extends GetView<EducationDetailsController> {
         GetBuilder<EducationDetailsController>(
           id: GetBuilderIDs.graduationLevelSelectButton,
           builder: (c) {
+            if (controller.graduationLevelsFailed) {
+              return AppErrorWidget(onRetry: controller.getGraduationLevels);
+            }
             return FormDropdown<LookupResponseModel>(
               items: controller.graduationLevels?.data ?? [],
               initialValue: controller.selectedGraduationLevel,

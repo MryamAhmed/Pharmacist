@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../core/exceptions/api_exception.dart';
 import '../../../core/utliz/custom_snackbar.dart';
 import '../../../core/utliz/pick_date_util.dart';
 import '../../../core/values/localization/get_builder_ids.dart';
@@ -23,6 +24,11 @@ class EducationDetailsController extends GetxController {
   bool isLoadingGraduationLevels = false;
   bool isLoadingUniversities = false;
   bool isLoadingFaculties = false;
+  bool degreesFailed = false;
+  bool graduationLevelsFailed = false;
+  bool universitiesFailed = false;
+  bool facultiesFailed = false;
+  int _facultiesRequest = 0;
 
   LookupResponseModel? selectedUniversity;
   LookupResponseModel? selectedFaculty;
@@ -44,14 +50,18 @@ class EducationDetailsController extends GetxController {
 
   Future<void> getUniversities() async {
     isLoadingUniversities = true;
+    universitiesFailed = false;
     update([GetBuilderIDs.universitySelectButton]);
     try {
       final result = await eductionProvider.getUniversities();
       if (result.data != null) {
         universities = result.data!;
+      } else {
+        universitiesFailed = true;
       }
     } catch (e) {
       log(e.toString());
+      universitiesFailed = true;
     } finally {
       isLoadingUniversities = false;
       update([GetBuilderIDs.universitySelectButton]);
@@ -59,32 +69,44 @@ class EducationDetailsController extends GetxController {
   }
 
   Future<void> getFaculties(int universityId) async {
+    final request = ++_facultiesRequest;
     selectedFaculty = null;
+    faculties = null;
     isLoadingFaculties = true;
+    facultiesFailed = false;
     update([GetBuilderIDs.facultySelectButton]);
     try {
       final result = await eductionProvider.getFaculties(universityId);
+      // Another university was picked while this one was loading.
+      if (request != _facultiesRequest) return;
       if (result.data != null) {
         faculties = result.data!;
+      } else {
+        facultiesFailed = true;
       }
     } catch (e) {
       log(e.toString());
-    } finally {
-      isLoadingFaculties = false;
-      update([GetBuilderIDs.facultySelectButton]);
+      if (request != _facultiesRequest) return;
+      facultiesFailed = true;
     }
+    isLoadingFaculties = false;
+    update([GetBuilderIDs.facultySelectButton]);
   }
 
   Future<void> getDegrees() async {
     isLoadingDegrees = true;
+    degreesFailed = false;
     update([GetBuilderIDs.lastDegreeSelectButton]);
     try {
       final result = await eductionProvider.getDegrees();
       if (result.data != null) {
         lastDegrees = result.data!;
+      } else {
+        degreesFailed = true;
       }
     } catch (e) {
       log(e.toString());
+      degreesFailed = true;
     } finally {
       isLoadingDegrees = false;
       update([GetBuilderIDs.lastDegreeSelectButton]);
@@ -93,14 +115,18 @@ class EducationDetailsController extends GetxController {
 
   Future<void> getGraduationLevels() async {
     isLoadingGraduationLevels = true;
+    graduationLevelsFailed = false;
     update([GetBuilderIDs.graduationLevelSelectButton]);
     try {
       final result = await eductionProvider.getGraduationLevels();
       if (result.data != null) {
         graduationLevels = result.data!;
+      } else {
+        graduationLevelsFailed = true;
       }
     } catch (e) {
       log(e.toString());
+      graduationLevelsFailed = true;
     } finally {
       isLoadingGraduationLevels = false;
       update([GetBuilderIDs.graduationLevelSelectButton]);
@@ -108,6 +134,7 @@ class EducationDetailsController extends GetxController {
   }
 
   void onSelectUniversity(LookupResponseModel? value) {
+    if (value?.id == selectedUniversity?.id) return;
     selectedUniversity = value;
     update([GetBuilderIDs.universitySelectButton]);
     if (selectedUniversity?.id != null) getFaculties(selectedUniversity!.id!);
@@ -143,6 +170,17 @@ class EducationDetailsController extends GetxController {
 
   Future<bool> onTapSave() async {
     if (isSaveLoading) return false;
+    // Saving now would send empty values for lists that never arrived.
+    if (universitiesFailed || facultiesFailed) {
+      showCustomSnackBar(title: LocalKeys.kSomethingWentWrong.tr);
+      return false;
+    }
+    if (isLoadingUniversities ||
+        isLoadingFaculties ||
+        isLoadingDegrees ||
+        isLoadingGraduationLevels) {
+      return false;
+    }
     try {
       isSaveLoading = true;
       final result = await eductionProvider.updateEducationDetails(
@@ -159,10 +197,19 @@ class EducationDetailsController extends GetxController {
       return result.success;
     } catch (e) {
       log(e.toString());
-      showCustomSnackBar(title: LocalKeys.kSomethingWentWrong.tr);
+      showCustomSnackBar(title: ApiException.messageOf(e));
       return false;
     } finally {
       isSaveLoading = false;
     }
+  }
+
+  @override
+  void onClose() {
+    graduationYearController.dispose();
+    graduationYearFocusNode.dispose();
+    specializationController.dispose();
+    specializationFocusNode.dispose();
+    super.onClose();
   }
 }

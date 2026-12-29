@@ -1,6 +1,8 @@
 import 'dart:developer';
 
 import 'package:get/get.dart';
+import 'package:job_finder/app/core/exceptions/api_exception.dart';
+import 'package:job_finder/app/core/utliz/custom_snackbar.dart';
 import 'package:job_finder/app/core/utliz/save_job_mixin.dart';
 import 'package:job_finder/app/core/values/localization/route_parameters.dart';
 import 'package:job_finder/app/data/services/auth_service.dart';
@@ -18,6 +20,10 @@ class HomeController extends GetxController with SaveJobMixin {
   PharmacyJobsList? jobsList;
   bool isLoadingJobs = false;
 
+  /// True when the last request failed, so a failure never looks like
+  /// "no jobs".
+  bool loadFailed = false;
+
   @override
   void onInit() {
     super.onInit();
@@ -26,20 +32,35 @@ class HomeController extends GetxController with SaveJobMixin {
     authService.getProfileData();
   }
 
-  void getJobs() async {
+  /// [silent] refreshes in place, without showing the loader.
+  Future<void> getJobs({bool silent = false}) async {
     try {
-      isLoadingJobs = true;
-      update([GetBuilderIDs.recentJobs]);
+      if (!silent) {
+        isLoadingJobs = true;
+        update([GetBuilderIDs.recentJobs]);
+      }
       final result = await jobsProvider.getJobsList();
-      if (result.data != null) {
+      loadFailed = result.data == null && !result.success;
+      if (!loadFailed) {
         jobsList = result.data;
+        SavedJobsSync.applyPending(jobsList);
       }
     } catch (e) {
       log(e.toString());
+      loadFailed = true;
+      // The list stays visible, so say that it was not refreshed.
+      if (silent && (jobsList?.data?.isNotEmpty ?? false)) {
+        showCustomSnackBar(title: ApiException.messageOf(e));
+      }
     } finally {
       isLoadingJobs = false;
       update([GetBuilderIDs.recentJobs]);
     }
+  }
+
+  /// Pull-to-refresh.
+  Future<void> refreshData() async {
+    await Future.wait([getJobs(silent: true), authService.getProfileData()]);
   }
 
   @override

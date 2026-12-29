@@ -40,9 +40,13 @@ class JobDetailsBottomNavBar extends GetView<JobDetailsController> {
         ),
         const Gap(16),
         Expanded(
-          child: AppButton(
-            onPressed: controller.onApplyToJob,
-            text: LocalKeys.kApplyNow.tr,
+          child: GetBuilder<JobDetailsController>(
+            id: GetBuilderIDs.jobDetailsView,
+            builder: (controller) => AppButton(
+              onPressed: controller.onApplyToJob,
+              isDisabled: !controller.canApply,
+              text: LocalKeys.kApplyNow.tr,
+            ),
           ),
         ),
       ],

@@ -42,9 +42,8 @@ class ChangePasswordView extends GetView<ChangePasswordController> {
                 controller: controller.oldPasswordController,
                 isPassword: true,
                 focusNode: controller.oldPasswordFocusNode,
-                validator: (value) {
-                  return StringValidators.validatePassword(value);
-                },
+                // The current password may predate today's rules.
+                validator: StringValidators.validateEmpty,
               ),
               const Gap(12),
               AppTextField(

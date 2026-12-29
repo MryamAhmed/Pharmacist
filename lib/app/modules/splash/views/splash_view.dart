@@ -14,6 +14,14 @@ class SplashView extends GetView<SplashController> {
 
   @override
   Widget build(BuildContext context) {
+    final upgrader = Upgrader(
+      willDisplayUpgrade: controller.willDisplayUpgrade,
+      debugLogging: appFlavor == AppConstants.devFlavor ? true : false,
+      debugDisplayAlways: appFlavor == AppConstants.devFlavor ? true : false,
+      languageCode: Get.locale?.languageCode,
+      messages: UpgraderMessages(code: Get.locale?.languageCode),
+      durationUntilAlertAgain: const Duration(seconds: 1),
+    );
     return UpgradeAlert(
       onIgnore: () {
         controller.navigateAfterSplash();
@@ -23,14 +31,14 @@ class SplashView extends GetView<SplashController> {
         controller.navigateAfterSplash();
         return true;
       },
-      upgrader: Upgrader(
-        willDisplayUpgrade: controller.willDisplayUpgrade,
-        debugLogging: appFlavor == AppConstants.devFlavor ? true : false,
-        debugDisplayAlways: appFlavor == AppConstants.devFlavor ? true : false,
-        languageCode: Get.locale?.languageCode,
-        messages: UpgraderMessages(code: Get.locale?.languageCode),
-        durationUntilAlertAgain: const Duration(seconds: 1),
-      ),
+      // The dialog closes and the store opens; without this the app would
+      // still be on the splash screen when the user comes back.
+      // A forced update keeps its dialog up, so do not move past it.
+      onUpdate: () {
+        if (!upgrader.blocked()) controller.navigateAfterSplash();
+        return true;
+      },
+      upgrader: upgrader,
       child: Scaffold(
         body: Container(
           width: Get.width,

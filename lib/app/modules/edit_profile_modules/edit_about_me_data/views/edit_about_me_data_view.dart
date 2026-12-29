@@ -21,13 +21,18 @@ import '../../../../core/widgets/select_gender_widget.dart';
 import '../../../../core/widgets/upload_photo_widget.dart';
 import '../../../../data/models/lookup_response_model.dart';
 import '../../../../core/widgets/app_loading_widget.dart';
+import '../../../../core/widgets/app_error_widget.dart';
+import '../../shared/profile_editor.dart';
 import '../controllers/edit_about_me_data_controller.dart';
 
 class EditAboutMeDataView extends GetView<EditAboutMeDataController> {
   const EditAboutMeDataView({Key? key}) : super(key: key);
   @override
   Widget build(BuildContext context) {
-    return AppScaffold(
+    return LeaveGuard(
+      onLeave: controller.requestLeave,
+      child: AppScaffold(
+      onBack: controller.requestLeave,
       showAppBar: true,
       appBarTitle: LocalKeys.kAboutMe.tr,
       bottomNavigationBar: GetBuilder<EditAboutMeDataController>(
@@ -36,7 +41,11 @@ class EditAboutMeDataView extends GetView<EditAboutMeDataController> {
           return AppButton(
             text: LocalKeys.kSave.tr,
             onPressed: controller.onTapSave,
-            isLoading: controller.isSaveLoading,
+            isLoading: controller.isSaving,
+            isDisabled:
+                controller.isInitializing ||
+                controller.loadFailed ||
+                controller.isLoadingOptions,
             backgroundColor: AppColors.primaryColor,
           );
         },
@@ -46,6 +55,8 @@ class EditAboutMeDataView extends GetView<EditAboutMeDataController> {
         id: GetBuilderIDs.editScreenInit,
         builder: (controller) => controller.isInitializing
             ? const AppLoadingWidget()
+            : controller.loadFailed
+            ? AppErrorWidget(onRetry: controller.initEditor)
             : SingleChildScrollView(
         child: Form(
           key: controller.formKey,
@@ -213,6 +224,9 @@ class EditAboutMeDataView extends GetView<EditAboutMeDataController> {
               GetBuilder<EditAboutMeDataController>(
                 id: GetBuilderIDs.workAreaSelectButton,
                 builder: (context) {
+                  if (controller.workAreasFailed) {
+                    return AppErrorWidget(onRetry: controller.retryWorkAreas);
+                  }
                   return AppCustomDropDown<LookupResponseModel>(
                     items: controller.workAreas?.data ?? [],
                     value: controller.selectedWorkArea,
@@ -250,6 +264,7 @@ class EditAboutMeDataView extends GetView<EditAboutMeDataController> {
             ],
           ),
         ),
+      ),
       ),
       ),
     );

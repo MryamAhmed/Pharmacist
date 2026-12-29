@@ -24,15 +24,18 @@ class CertificatesCardWidget extends GetView<ProfileController> {
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppText(
-                  text: certificateList?.first.name ?? "",
-                  style: AppTextStyles.englishBold14,
-                ),
-                const Gap(8),
-                AppText(
-                  text: DateFormatter.getYear(certificateList?.first.date),
-                  style: AppTextStyles.englishRegular14,
-                ),
+                for (final (index, certificate) in certificateList!.indexed) ...[
+                  if (index > 0) const Gap(12),
+                  AppText(
+                    text: certificate.name ?? "",
+                    style: AppTextStyles.englishBold14,
+                  ),
+                  const Gap(8),
+                  AppText(
+                    text: DateFormatter.getYear(certificate.date),
+                    style: AppTextStyles.englishRegular14,
+                  ),
+                ],
               ],
             )
           : null,

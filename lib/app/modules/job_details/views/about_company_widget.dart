@@ -15,75 +15,60 @@ class AboutCompanyWidget extends GetView<JobDetailsController> {
   final PharmacyDetailsModel? pharmacyDetailsModel;
   @override
   Widget build(BuildContext context) {
-    return pharmacyDetailsModel == null
-        ? const SizedBox()
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TitleDescriptionWidget(
-                title: LocalKeys.kAboutCompany.tr,
-                description: pharmacyDetailsModel!.about,
-              ),
-              const Gap(16),
-              if (pharmacyDetailsModel!.website != null &&
-                  pharmacyDetailsModel!.website!.isNotEmpty) ...[
-                TitleDescriptionWidget(
-                  title: LocalKeys.kWebsite.tr,
-                  descriptionWidget: LinkText(pharmacyDetailsModel!.website!),
-                ),
-                const Gap(16),
+    final pharmacy = pharmacyDetailsModel;
+    if (pharmacy == null) return const SizedBox();
+    final website = pharmacy.website?.trim() ?? '';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ..._row(LocalKeys.kAboutCompany.tr, pharmacy.about),
+        if (website.isNotEmpty) ...[
+          TitleDescriptionWidget(
+            title: LocalKeys.kWebsite.tr,
+            descriptionWidget: LinkText(_withScheme(website)),
+          ),
+          const Gap(16),
+        ],
+        ..._row(LocalKeys.kIndustry.tr, pharmacy.industry),
+        ..._row(LocalKeys.kEmployeeSize.tr, pharmacy.employeeSize),
+        ..._row(LocalKeys.kHeadOffice.tr, pharmacy.headOffice),
+        ..._row(LocalKeys.kType.tr, pharmacy.type),
+        ..._row(LocalKeys.kSince.tr, pharmacy.since),
+        ..._row(LocalKeys.kSpecialization.tr, pharmacy.specialization),
+        if (pharmacy.gallrey?.isNotEmpty ?? false) ...[
+          TitleDescriptionWidget(
+            title: LocalKeys.kCompanyGallery.tr,
+            descriptionWidget: const CompanyGelleryWidget(),
+          ),
+          const Gap(16),
+        ],
+        if (pharmacy.ratings?.isNotEmpty ?? false)
+          TitleDescriptionWidget(
+            title: LocalKeys.kWorkersReviews.tr,
+            descriptionWidget: Column(
+              children: [
+                for (final rating in pharmacy.ratings!) ...[
+                  WorkerReviewWidget(rating: rating),
+                  const Gap(12),
+                ],
               ],
-              TitleDescriptionWidget(
-                title: LocalKeys.kIndustry.tr,
-                description: pharmacyDetailsModel!.industry,
-              ),
-              const Gap(16),
-              TitleDescriptionWidget(
-                title: LocalKeys.kEmployeeSize.tr,
-                description: "${pharmacyDetailsModel!.employeeSize}",
-              ),
-              const Gap(16),
-              TitleDescriptionWidget(
-                title: LocalKeys.kHeadOffice.tr,
-                description: pharmacyDetailsModel!.headOffice,
-              ),
-              const Gap(16),
-              TitleDescriptionWidget(
-                title: LocalKeys.kType.tr,
-                description: pharmacyDetailsModel!.type,
-              ),
-              const Gap(16),
-              TitleDescriptionWidget(
-                title: LocalKeys.kSince.tr,
-                description: pharmacyDetailsModel!.since,
-              ),
-              const Gap(16),
-              TitleDescriptionWidget(
-                title: LocalKeys.kSpecialization.tr,
-                description: pharmacyDetailsModel!.specialization,
-              ),
-              const Gap(16),
-              if (pharmacyDetailsModel!.gallrey?.isNotEmpty ?? false) ...[
-                TitleDescriptionWidget(
-                  title: LocalKeys.kCompanyGallery.tr,
-                  descriptionWidget: const CompanyGelleryWidget(),
-                ),
-                const Gap(16),
-              ],
-
-              if (pharmacyDetailsModel!.ratings != null) ...[
-                ListView.builder(
-                  itemBuilder: (context, index) => TitleDescriptionWidget(
-                    title: LocalKeys.kWorkersReviews.tr,
-                    descriptionWidget: WorkerReviewWidget(
-                      rating: pharmacyDetailsModel!.ratings![index],
-                    ),
-                  ),
-                  itemCount: pharmacyDetailsModel!.ratings!.length,
-                  shrinkWrap: true,
-                ),
-              ],
-            ],
-          );
+            ),
+          ),
+      ],
+    );
   }
+
+  /// A titled row, left out when there is nothing to show.
+  List<Widget> _row(String title, String? value) => [
+    if (value != null && value.trim().isNotEmpty) ...[
+      TitleDescriptionWidget(title: title, description: value),
+      const Gap(16),
+    ],
+  ];
+
+  /// [LinkText] only makes addresses with a scheme tappable.
+  String _withScheme(String url) =>
+      RegExp(r'^https?://', caseSensitive: false).hasMatch(url)
+      ? url
+      : 'https://$url';
 }

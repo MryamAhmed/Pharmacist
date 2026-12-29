@@ -11,7 +11,7 @@ class LoginController extends GetxController {
   final TextEditingController passwordController = TextEditingController();
   final FocusNode emailFocusNode = FocusNode();
   final FocusNode passwordFocusNode = FocusNode();
-  bool rememberMe = false;
+  bool rememberMe = true;
   bool isLoading = false;
   final AuthService authService = Get.find<AuthService>();
   @override
@@ -26,6 +26,10 @@ class LoginController extends GetxController {
 
   @override
   void onClose() {
+    emailController.dispose();
+    passwordController.dispose();
+    emailFocusNode.dispose();
+    passwordFocusNode.dispose();
     super.onClose();
   }
 
@@ -40,7 +44,11 @@ class LoginController extends GetxController {
       isLoading = true;
       update([GetBuilderIDs.loginButton]);
       authService
-          .login(email: emailController.text, password: passwordController.text)
+          .login(
+            email: emailController.text.trim(),
+            password: passwordController.text,
+            rememberMe: rememberMe,
+          )
           .then((value) {
             isLoading = false;
             update([GetBuilderIDs.loginButton]);

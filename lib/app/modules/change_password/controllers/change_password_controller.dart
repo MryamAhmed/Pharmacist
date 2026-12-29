@@ -3,9 +3,10 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../core/exceptions/api_exception.dart';
+import '../../../core/utliz/close_route.dart';
 import '../../../core/utliz/custom_snackbar.dart';
 import '../../../core/values/localization/get_builder_ids.dart';
-import '../../../core/values/localization/local_keys.dart';
 import '../../../data/providers/auth_provider.dart';
 
 class ChangePasswordController extends GetxController {
@@ -31,10 +32,17 @@ class ChangePasswordController extends GetxController {
 
   @override
   void onClose() {
+    oldPasswordController.dispose();
+    newPasswordController.dispose();
+    confirmPasswordController.dispose();
+    oldPasswordFocusNode.dispose();
+    newPasswordFocusNode.dispose();
+    confirmPasswordFocusNode.dispose();
     super.onClose();
   }
 
   void submit() async {
+    if (isLoading) return;
     if (formKey.currentState!.validate()) {
       try {
         isLoading = true;
@@ -44,12 +52,12 @@ class ChangePasswordController extends GetxController {
           newPassword: newPasswordController.text,
         );
         if (result.success) {
-          Get.back();
+          closeRoute();
         }
         showCustomSnackBar(title: result.message, isError: !result.success);
       } catch (e) {
         log(e.toString());
-        showCustomSnackBar(title: LocalKeys.kSomethingWentWrong.tr);
+        showCustomSnackBar(title: ApiException.messageOf(e));
       } finally {
         isLoading = false;
         update([GetBuilderIDs.changePasswordButton]);

@@ -8,6 +8,8 @@ import '../../../../../core/values/app_text_style.dart';
 import '../../../../../core/values/app_values.dart';
 import '../../../../../core/values/localization/get_builder_ids.dart';
 import '../../../../../core/values/localization/local_keys.dart';
+import '../../../../../core/widgets/app_error_widget.dart';
+import '../../../../../core/widgets/app_loading_widget.dart';
 import '../../../../../core/widgets/app_text.dart';
 import '../../controllers/edit_skills_controller.dart';
 
@@ -38,6 +40,10 @@ class AppSearchField extends GetView<EditSkillsController> {
           builder: (controller) {
             return Column(
               children: [
+                if (controller.isLoadingGetSkills)
+                  const AppLoadingWidget()
+                else if (controller.skillsFailed)
+                  AppErrorWidget(onRetry: controller.getSkills),
                 ...controller.filteredSkills.map(
                   (skill) => ListTile(
                     title: AppText(
@@ -48,8 +54,17 @@ class AppSearchField extends GetView<EditSkillsController> {
                   ),
                 ),
 
-                if (controller.isSkillNotFound())
+                if (!controller.isLoadingGetSkills &&
+                    !controller.skillsFailed &&
+                    controller.isSkillNotFound())
                   ListTile(
+                    enabled: !controller.isAddingSkill,
+                    trailing: controller.isAddingSkill
+                        ? const SizedBox.square(
+                            dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : null,
                     title: AppText(
                       text:
                           '${LocalKeys.kAdd.tr} "${controller.searchController.text}"',

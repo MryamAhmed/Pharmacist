@@ -206,4 +206,20 @@ class LocalKeys {
   static const String kAfternoonReminderBody = "afternoonReminderBody";
   static const String kEveningReminderTitle = "eveningReminderTitle";
   static const String kEveningReminderBody = "eveningReminderBody";
+  static const String kFreshGraduateHint = "freshGraduateHint";
+  static const String kFreshGraduateSkip = "freshGraduateSkip";
+  static const String kReset = "reset";
+  static const String kHourlyRate = "hourlyRate";
+  static const String kBonus = "bonus";
+  static const String kPerHourShort = "perHourShort";
+  static const String kYearsExperienceShort = "yearsExperienceShort";
+  static const String kMinAgo = "min_ago";
+  static const String kHourAgo = "hourAgo";
+  static const String kNotificationsBlocked = "notificationsBlocked";
+  static const String kSelectAtLeastOneSkill = "selectAtLeastOneSkill";
+  static const String kDiscardChangesMessage = "discardChangesMessage";
+  static const String kDiscard = "discard";
+  static const String kDeleteExperienceMessage = "deleteExperienceMessage";
+  static const String kDeleteCertificateMessage = "deleteCertificateMessage";
+  static const String kPresent = "present";
 }

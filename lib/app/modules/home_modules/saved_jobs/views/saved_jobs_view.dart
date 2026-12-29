@@ -3,10 +3,12 @@ import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:job_finder/app/core/widgets/empty_widget.dart';
 
+import '../../../../core/values/app_colors.dart';
 import '../../../../core/values/app_text_style.dart';
 import '../../../../core/values/app_values.dart';
 import '../../../../core/values/localization/get_builder_ids.dart';
 import '../../../../core/values/localization/local_keys.dart';
+import '../../../../core/widgets/app_error_widget.dart';
 import '../../../../core/widgets/app_loading_widget.dart';
 import '../../../../core/widgets/app_text.dart';
 import '../../../../core/widgets/job_card_widget.dart';
@@ -16,7 +18,11 @@ class SavedJobsView extends GetView<SavedJobsController> {
   const SavedJobsView({Key? key}) : super(key: key);
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
+    return RefreshIndicator(
+      onRefresh: () => controller.getSavedJobs(silent: true),
+      color: AppColors.primaryColor,
+      child: SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -29,6 +35,9 @@ class SavedJobsView extends GetView<SavedJobsController> {
             id: GetBuilderIDs.savedJobs,
             builder: (controller) => controller.isLoadingJobs
                 ? const AppLoadingWidget()
+                : controller.loadFailed &&
+                      (controller.jobsList?.data?.isEmpty ?? true)
+                ? AppErrorWidget(onRetry: controller.getSavedJobs)
                 : controller.jobsList?.data?.isEmpty ?? true
                 ? EmptyWidget(
                     title: LocalKeys.kNoSavings.tr,
@@ -69,6 +78,7 @@ class SavedJobsView extends GetView<SavedJobsController> {
                   ),
           ),
         ],
+      ),
       ),
     );
   }

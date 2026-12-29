@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
 import '../../../core/enums/gender.dart';
+import '../../../core/exceptions/api_exception.dart';
 import '../../../core/utliz/custom_snackbar.dart';
 import '../../../core/utliz/date_formatter.dart';
 import '../../../core/utliz/pick_date_util.dart';
@@ -40,6 +41,10 @@ class ProfileDetailsController extends GetxController {
   bool isLoadingNationalities = false;
   bool isLoadingCities = false;
   bool isLoadingWorkAreas = false;
+  bool nationalitiesFailed = false;
+  bool citiesFailed = false;
+  bool workAreasFailed = false;
+  int _workAreasRequest = 0;
   ProfileProvider profileProvider = Get.find<ProfileProvider>();
   final AuthService authService = Get.find<AuthService>();
 
@@ -52,14 +57,18 @@ class ProfileDetailsController extends GetxController {
 
   Future<void> getNationalities() async {
     isLoadingNationalities = true;
+    nationalitiesFailed = false;
     update([GetBuilderIDs.nationalitySelectButton]);
     try {
       final result = await profileProvider.getNationalities();
       if (result.data != null) {
         nationalities = result.data!;
+      } else {
+        nationalitiesFailed = true;
       }
     } catch (e) {
       log(e.toString());
+      nationalitiesFailed = true;
     } finally {
       isLoadingNationalities = false;
       update([GetBuilderIDs.nationalitySelectButton]);
@@ -68,14 +77,18 @@ class ProfileDetailsController extends GetxController {
 
   Future<void> getCities() async {
     isLoadingCities = true;
+    citiesFailed = false;
     update([GetBuilderIDs.citySelectButton]);
     try {
       final result = await profileProvider.getCities();
       if (result.data != null) {
         cities = result.data!;
+      } else {
+        citiesFailed = true;
       }
     } catch (e) {
       log(e.toString());
+      citiesFailed = true;
     } finally {
       isLoadingCities = false;
       update([GetBuilderIDs.citySelectButton]);
@@ -83,20 +96,28 @@ class ProfileDetailsController extends GetxController {
   }
 
   Future<void> getWorkAreas(int cityId) async {
+    final request = ++_workAreasRequest;
     selectedWorkArea = null;
+    workAreas = null;
     isLoadingWorkAreas = true;
+    workAreasFailed = false;
     update([GetBuilderIDs.workAreaSelectButton]);
     try {
       final result = await profileProvider.getAreas(cityId);
+      // Another city was picked while this one was loading.
+      if (request != _workAreasRequest) return;
       if (result.data != null) {
         workAreas = result.data!;
+      } else {
+        workAreasFailed = true;
       }
     } catch (e) {
       log(e.toString());
-    } finally {
-      isLoadingWorkAreas = false;
-      update([GetBuilderIDs.workAreaSelectButton]);
+      if (request != _workAreasRequest) return;
+      workAreasFailed = true;
     }
+    isLoadingWorkAreas = false;
+    update([GetBuilderIDs.workAreaSelectButton]);
   }
 
   void onSelectNationality(LookupResponseModel? value) {
@@ -105,6 +126,7 @@ class ProfileDetailsController extends GetxController {
   }
 
   void onSelectCity(LookupResponseModel? value) {
+    if (value?.id == selectedCity?.id) return;
     selectedCity = value;
     update([GetBuilderIDs.citySelectButton]);
     if (selectedCity?.id != null) getWorkAreas(selectedCity!.id!);
@@ -181,6 +203,14 @@ class ProfileDetailsController extends GetxController {
 
   Future<bool> onTapSave() async {
     if (isSaveLoading) return false;
+    // Saving now would send empty values for lists that never arrived.
+    if (nationalitiesFailed || citiesFailed || workAreasFailed) {
+      showCustomSnackBar(title: LocalKeys.kSomethingWentWrong.tr);
+      return false;
+    }
+    if (isLoadingNationalities || isLoadingCities || isLoadingWorkAreas) {
+      return false;
+    }
     try {
       isSaveLoading = true;
       final String? profilePictureBase = (profilePhoto == null)
@@ -208,7 +238,7 @@ class ProfileDetailsController extends GetxController {
       return result.success;
     } catch (e) {
       log(e.toString());
-      showCustomSnackBar(title: LocalKeys.kSomethingWentWrong.tr);
+      showCustomSnackBar(title: ApiException.messageOf(e));
       return false;
     } finally {
       isSaveLoading = false;

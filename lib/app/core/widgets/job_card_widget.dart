@@ -4,13 +4,13 @@ import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:job_finder/app/core/utliz/date_formatter.dart';
 import 'package:job_finder/app/core/values/app_colors.dart';
-import 'package:job_finder/app/core/values/app_constants.dart';
 import 'package:job_finder/app/core/values/app_values.dart';
 import 'package:job_finder/app/routes/app_pages.dart';
 
 import '../../../gen/assets.gen.dart';
 import '../../data/models/jobs_list_model.dart';
 import '../values/app_text_style.dart';
+import '../values/localization/local_keys.dart';
 import '../values/localization/route_parameters.dart';
 import 'app_cached_image.dart';
 import 'app_text.dart';
@@ -81,12 +81,20 @@ class JobCardWidget extends StatelessWidget {
               const Gap(8),
               GestureDetector(
                 onTap: onSave,
-                child: Icon(
-                  (job.isSaved ?? false)
-                      ? Icons.bookmark
-                      : Icons.bookmark_border,
-                  size: 20.spMin,
-                  color: AppColors.primaryColor,
+                behavior: HitTestBehavior.opaque,
+                // The icon is small; the tap target around it is not.
+                child: SizedBox.square(
+                  dimension: 44,
+                  child: Align(
+                    alignment: AlignmentDirectional.topEnd,
+                    child: Icon(
+                      (job.isSaved ?? false)
+                          ? Icons.bookmark
+                          : Icons.bookmark_border,
+                      size: 20.spMin,
+                      color: AppColors.primaryColor,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -104,7 +112,7 @@ class JobCardWidget extends StatelessWidget {
               if (job.experience != null)
                 ChipWidget(
                   child: AppText(
-                    text: "${job.experience}${AppConstants.experience}",
+                    text: "${job.experience}${LocalKeys.kYearsExperienceShort.tr}",
                     style: AppTextStyles.englishSemiBold10,
                   ),
                 ),
@@ -145,7 +153,7 @@ class JobCardWidget extends StatelessWidget {
             children: [
               if (job.hourRate != null)
                 AppText(
-                  text: "+${job.hourRate}${AppConstants.salaryType}",
+                  text: "+${job.hourRate}${LocalKeys.kPerHourShort.tr}",
                   style: AppTextStyles.englishSemiBold10,
                 ),
               AppText(

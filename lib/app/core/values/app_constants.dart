@@ -99,7 +99,7 @@ class AppConstants {
   };
   static const String emptyFieldPlaceholder = '__';
   static const String emptyNote = '----------------';
-  static const String idNumberHint = '287112343355';
+  static const String idNumberHint = '29001011234567';
   static const String phoneNumberHint = '010 00 000 000';
   static const String dateHint = '06 August 1992';
   static const String specificationHint = 'Clinical';
@@ -107,7 +107,7 @@ class AppConstants {
   static const String kmUnit = 'Km';
   static const String experience = 'y ex.';
   static const String salaryType = '/Hr';
-  static const String experienceHint = '+3';
+  static const String experienceHint = '3';
   static List<String> availableLanguages = [
     "English",
     "Arabic",

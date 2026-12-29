@@ -1,8 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gap/gap.dart';
-import 'package:get/get.dart';
 
 import '../../../../gen/assets.gen.dart';
 import '../../values/app_colors.dart';
@@ -10,7 +11,7 @@ import '../../values/app_text_style.dart';
 import '../../values/app_values.dart';
 import '../app_text.dart';
 
-class SuccessDialog extends StatelessWidget {
+class SuccessDialog extends StatefulWidget {
   final VoidCallback? callAfter2Seconds;
   final String title;
   final String? message;
@@ -28,13 +29,37 @@ class SuccessDialog extends StatelessWidget {
   }) : super(key: key);
 
   @override
+  State<SuccessDialog> createState() => _SuccessDialogState();
+}
+
+class _SuccessDialogState extends State<SuccessDialog> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    // Started once, not on every rebuild.
+    _timer = Timer(const Duration(seconds: 2), _close);
+  }
+
+  @override
+  void dispose() {
+    // Dismissed by the user: there is nothing left to close.
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  /// Pops this dialog only. `Get.back()` would close an open snackbar instead.
+  void _close() {
+    final route = ModalRoute.of(context);
+    if (route == null || !route.isActive) return;
+    final navigator = Navigator.of(context);
+    route.isCurrent ? navigator.pop() : navigator.removeRoute(route);
+    widget.callAfter2Seconds?.call();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    Future.delayed(const Duration(seconds: 2), () {
-      Get.back();
-      if (callAfter2Seconds != null) {
-        callAfter2Seconds?.call();
-      }
-    });
     return Dialog(
       child: Container(
         decoration: BoxDecoration(
@@ -46,21 +71,23 @@ class SuccessDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SvgPicture.asset(imagePath ?? Assets.images.icons.success.path),
+            SvgPicture.asset(
+              widget.imagePath ?? Assets.images.icons.success.path,
+            ),
             const Gap(16),
             AppText(
-              key: Key(title),
-              text: title,
+              key: Key(widget.title),
+              text: widget.title,
               style: AppTextStyles.englishBold16,
               textAlign: TextAlign.center,
             ),
-            gapBetweenTitleAndMessage ?? const Gap(4),
-            if (message != null)
+            widget.gapBetweenTitleAndMessage ?? const Gap(4),
+            if (widget.message != null)
               AppText(
-                key: Key(message!),
+                key: Key(widget.message!),
                 textAlign: TextAlign.center,
-                text: message!,
-                style: messageStyle ?? AppTextStyles.englishRegular12,
+                text: widget.message!,
+                style: widget.messageStyle ?? AppTextStyles.englishRegular12,
                 maxLines: 3,
               ),
           ],

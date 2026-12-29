@@ -18,4 +18,7 @@ class TestKeys {
   static const String loginText = "loginText";
   static const String emptyTitleText = "emptyTitleText";
   static const String emptySubText = "emptySubText";
+  static const String errorText = "errorText";
+  static const String retryButton = "retryButton";
+  static const String freshGraduateSkip = "freshGraduateSkip";
 }
