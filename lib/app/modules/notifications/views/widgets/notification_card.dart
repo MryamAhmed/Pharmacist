@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:get/get.dart';
 import 'package:job_finder/app/core/utliz/date_formatter.dart';
 import 'package:job_finder/app/core/values/app_colors.dart';
 import 'package:job_finder/app/core/values/app_text_style.dart';
@@ -10,7 +9,6 @@ import 'package:job_finder/app/core/widgets/app_text.dart';
 import 'package:job_finder/app/data/models/notification.dart';
 
 import '../../../../../gen/assets.gen.dart';
-import '../../../../core/values/localization/local_keys.dart';
 
 class NotificationCard extends StatelessWidget {
   const NotificationCard({super.key, required this.notification});
@@ -50,22 +48,9 @@ class NotificationCard extends StatelessWidget {
                   style: AppTextStyles.englishRegular12,
                 ),
                 const Gap(8),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    AppText(
-                      text: DateFormatter.formatTimeAgo(notification.createdAt),
-                      style: AppTextStyles.englishRegular10,
-                    ),
-                    InkWell(
-                      onTap: () {},
-                      child: AppText(
-                        text: LocalKeys.kDelete.tr,
-                        style: AppTextStyles.englishRegular12Red,
-                      ),
-                    ),
-                  ],
+                AppText(
+                  text: DateFormatter.formatTimeAgo(notification.createdAt),
+                  style: AppTextStyles.englishRegular10,
                 ),
               ],
             ),

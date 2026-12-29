@@ -13,9 +13,9 @@ Baseline before changes: `flutter analyze lib test` 1 info; `flutter test` 11 pa
 |---|---|---|---|---|---|
 | Highest | 8 | 8 | 0 | 0 | 0 |
 | High | 17 | 17 | 0 | 0 | 0 |
-| Medium | 22 | 20 | 0 | 2 | 0 |
+| Medium | 22 | 21 | 0 | 1 | 0 |
 | Low | 32 | 31 | 0 | 1 | 0 |
-| **All** | **79** | **76** | **0** | **3** | **0** |
+| **All** | **79** | **77** | **0** | **2** | **0** |
 
 Paths below are relative to `lib/app/`.
 
@@ -65,8 +65,8 @@ Paths below are relative to `lib/app/`.
 | QA-30 | "Remember me" does nothing. | login/register controllers | Unchecked: the token is kept in memory only. The box now starts checked. | ✅ Fixed |
 | QA-31 | Notification switch shows ON when the OS blocks notifications. | settings_controller, reminder service | Reflect the real result. | ✅ Fixed |
 | QA-32 | Experience dates show raw ISO timestamps. | experience controllers | Format the field text only. | ✅ Fixed |
-| QA-33 | Arabic cannot be selected and is mostly untranslated. | language_service, langs/ar | **Owner decision.** | ⏸ Waiting (owner) |
-| QA-34 | Notification "Delete" and card tap do nothing. | notification_card | **Owner: no delete endpoint exists.** | ⏸ Waiting (owner) |
+| QA-33 | Arabic cannot be selected and is mostly untranslated. | language_service, langs/ar | **Owner decision.** | ⏸ Later (owner) |
+| QA-34 | Notification "Delete" and card tap do nothing. | notification_card | Owner: there is no delete API, so the button is removed. Card tap still does nothing. | ✅ Fixed |
 | QA-35 | Apply has no progress indicator and can fail silently. | job_details_controller, apply sheet | Loading state and fallback message. | ✅ Fixed |
 | QA-36 | Salary filter says "10K" for an hourly rate; labels round, request truncates. | set_filter_view, job_filter_state | Drop "K"; round consistently. | ✅ Fixed |
 | QA-37 | "Employee size: null". | about_company_widget | Hide empty rows. | ✅ Fixed |
@@ -131,8 +131,9 @@ Paths below are relative to `lib/app/`.
 - L-10: duplicate applications, incomplete-profile applications, pagination, hourly-rate range.
 
 ## 9. What is left
-1. Owner: QA-33 (Arabic), QA-34 (notification actions), QA-73 (account deletion).
-2. Backend: QA-73, and the questions in section 8, starting with L-1.
+1. Later: QA-33 (Arabic).
+2. Owner: QA-73 (account deletion).
+3. Backend: QA-73, and the questions in section 8, starting with L-1.
 
 ## 10. Fix log
 
@@ -141,8 +142,7 @@ Each finding has its status in the tables above. Notes on the ones still open ar
 ### Waiting
 | ID | Waiting for |
 |---|---|
-| QA-33 | Owner: ship Arabic? It needs a language switch and the missing translations. |
-| QA-34 | Owner: what should notification "Delete" and tap do? |
+| QA-33 | Owner: Arabic will be done later, skipped for now. It needs a language switch and the missing translations. |
 | ~~QA-48~~ | Done: the owner asked for the MedAlly logo on every notification (the server sends no image). |
 | QA-73 | Owner and backend: in-app account deletion. |
 
@@ -165,7 +165,7 @@ L-1 (password reset without an OTP token) is left as it is for now, by owner dec
 
 ### Verification
 - `flutter analyze lib test`: no issues.
-- `flutter test`: 111 passed.
+- `flutter test`: 112 passed.
 - Release build of the dev flavor on an Android 15 emulator: Home, a job's details and Profile rendered with no Flutter errors in logcat.
 
 ### Not verified
